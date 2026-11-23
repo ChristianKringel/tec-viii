@@ -29,7 +29,7 @@ o treino oficial usa IA + inpainting (sem as variantes, que são quase cópias d
 
 Uma rodada anterior indicava 68,5% (só reais) → 82,9% (+ IA + inpainting). Ela tinha dois problemas,
 corrigidos aqui: a foto 08.33.12 estava rotulada como baixa por falta de caixas na anotação (corrigida
-para meio-termo em `rotulos_corrigidos.csv`), e as imagens de IA entravam em todos os folds, inclusive
+para meio-termo em `annotations/rotulos_corrigidos.csv`), e as imagens de IA entravam em todos os folds, inclusive
 quando a foto de origem estava no teste do fold. Hiperparâmetros (`imgsz` 320/448, `fliplr=0.5`,
 `yolo26s-cls`) só foram testados nessa rodada anterior e não superaram a base; ficamos com o baseline.
 
