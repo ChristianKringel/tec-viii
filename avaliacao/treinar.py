@@ -1,7 +1,7 @@
 import sys, os
 from ultralytics import YOLO
 
-# Treino oficial, com a mesma configuracao do yolo_mnist.ipynb (baseline).
+# Treino oficial, com a mesma configuracao do notebooks/yolo_mnist.ipynb (baseline).
 # Uso: python avaliacao/treinar.py <dataset_cls> [saida]
 #   ex.: python avaliacao/treinar.py dataset_cls avaliacao/runs
 dados = os.path.abspath(sys.argv[1])
