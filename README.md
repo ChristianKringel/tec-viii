@@ -5,17 +5,18 @@ classificação diz o nível de ocupação (baixa, meio-termo ou alta) e a detec
 
 ## Estrutura
 
-Cada entrega tem a sua pasta, com os scripts junto dos dados e resultados que eles geram.
+Cada entrega tem a sua pasta, e o código dela fica em `scripts/`. Os scripts têm um número na frente (`1_`, `2_`, ...)
+na ordem em que rodam; os sem número são auxiliares ou testes.
 
 | pasta | entrega | o que tem |
 | --- | --- | --- |
-| `dados/` | 1. dataset | fotos anotadas e rótulos YOLO (`anotacoes/`), fotos novas ainda sem anotação (`anotar/`), `inventario.csv`, `origem_ia.csv` e os scripts `coco_para_yolo.py` (export do CVAT para YOLO) e `desenhar_caixas.py` (desenha as caixas para conferir a anotação) |
-| `classificacao/` | 2. classificação | `classificar.py` (classe pela contagem de carros), `dividir_dataset.py` (treino, validação e teste), `remover_carros.py` (cria fotos com menos carros), `rotulos_corrigidos.csv`, imagens por classe (`imagens/`), validação cruzada (`experimentos/`), treino oficial e teste (`avaliacao/`) |
-| `deteccao/` | 3. detecção | scripts do detector e dataset de detecção (`dataset_det/`); hoje há dois pipelines, ver `deteccao/README.md` |
+| `dados/` | 1. dataset | fotos anotadas e rótulos YOLO (`anotacoes/`), fotos novas ainda sem anotação (`anotar/`), `inventario.csv` e `origem_ia.csv`; em `scripts/`, `1_coco_para_yolo.py` (export do CVAT para YOLO) e `2_desenhar_caixas.py` (desenha as caixas para conferir a anotação) |
+| `classificacao/` | 2. classificação | `rotulos_corrigidos.csv`, imagens por classe (`imagens/`), resultados da validação cruzada (`experimentos/`) e do treino oficial com o teste (`avaliacao/`); em `scripts/dataset/`, `1_classificar.py` (classe pela contagem de carros), `2_remover_carros.py` (cria fotos com menos carros), `3_origem_ia.py` (acha a foto de origem das imagens editadas por IA) e `4_dividir_dataset.py` (treino, validação e teste); em `scripts/modelo/`, `1_validacao_cruzada.py`, `2_treinar.py` e `3_avaliar_teste.py` |
+| `deteccao/` | 3. detecção | em `scripts/`, do `1_preparar_dataset.py` ao `4_avaliar_teste.py`; o que vai para o relatório fica em `resultados/`; ver `deteccao/README.md` |
 | `relatorio/` | 3. detecção | relatório da detecção |
 | `apresentacoes/` | 1 e 2 | apresentações em PDF; `html/` tem os originais |
 | `disciplina/` | — | material da disciplina: manuais, notebooks, slides e a lista de projetos sugeridos |
-| `arquivados/` | — | o que saiu de uso, guardado para consulta: previews das caixas, zips do WhatsApp, export do CVAT, teste da grade de vagas e uma imagem descartada |
+| `arquivados/` | — | o que saiu de uso, guardado para consulta: o primeiro treino de detecção, como estava (`scripts_primeiro_treinamento_deteccao/`), previews das caixas, zips do WhatsApp, export do CVAT, teste da grade de vagas e uma imagem descartada |
 
 ## Nomes das imagens
 
@@ -38,19 +39,20 @@ Da raiz do repositório, com Python 3.9 ou mais novo e `pip install ultralytics 
 
 ```bash
 # 1. dataset: export do CVAT (COCO) para rótulos YOLO, e as caixas desenhadas para conferir
-python dados/coco_para_yolo.py <export_coco.json> dados/anotacoes
-python dados/desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews
+python dados/scripts/1_coco_para_yolo.py <export_coco.json> dados/anotacoes
+python dados/scripts/2_desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews
 
-# 2. classificação (o classificar.py recria classificacao/imagens do zero)
-python classificacao/classificar.py dados/anotacoes dados/anotacoes/imagens classificacao/imagens
-python classificacao/dividir_dataset.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
-python classificacao/avaliacao/treinar.py classificacao/dataset_cls classificacao/avaliacao/runs
-python classificacao/avaliacao/avaliar_teste.py classificacao/dataset_cls classificacao/avaliacao/runs/treino
-#    validação cruzada: ver classificacao/experimentos/README.md
+# 2. classificação (o 1_classificar.py recria classificacao/imagens do zero)
+python classificacao/scripts/dataset/1_classificar.py dados/anotacoes dados/anotacoes/imagens classificacao/imagens
+#    2_remover_carros.py e 3_origem_ia.py já rodaram: as imagens geradas e o dados/origem_ia.csv estão no git
+python classificacao/scripts/dataset/4_dividir_dataset.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
+python classificacao/scripts/modelo/2_treinar.py classificacao/dataset_cls classificacao/avaliacao/runs
+python classificacao/scripts/modelo/3_avaliar_teste.py classificacao/dataset_cls classificacao/avaliacao/runs/treino
+#    1_validacao_cruzada.py: ver classificacao/experimentos/README.md
 
 # 3. detecção: ver deteccao/README.md
 
 # testes
-python -m unittest discover -s classificacao
-python -m unittest discover -s deteccao
+python -m unittest discover -s classificacao/scripts
+python -m unittest discover -s deteccao/scripts
 ```

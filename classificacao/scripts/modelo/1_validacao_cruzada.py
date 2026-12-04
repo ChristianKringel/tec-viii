@@ -1,4 +1,5 @@
 import sys, os, re, csv, json, glob, shutil
+from pathlib import Path
 from datetime import datetime, timedelta
 
 # Validacao cruzada (5 folds) para comparar configuracoes de dados e hiperparametros da YOLO-cls.
@@ -7,19 +8,19 @@ from datetime import datetime, timedelta
 # - Cada foto real cai no teste exatamente uma vez. Val e teste so tem fotos reais.
 # - Imagens sinteticas (geradas por IA, ou por inpainting a partir de uma foto real) so entram no treino,
 #   e so quando a foto de origem esta no treino (origem das de IA: dados/origem_ia.csv).
-# - O experimento "ingenuo" reproduz a versao antiga do dividir_dataset.py (sorteio imagem a imagem,
+# - O experimento "ingenuo" reproduz a versao antiga do 4_dividir_dataset.py (sorteio imagem a imagem,
 #   sinteticas em todos os conjuntos), para medir quanto esse vazamento infla a nota.
 # Uso (da raiz do repositorio):
-#   python classificacao/experimentos/validacao_cruzada.py prep <saida> [split.csv]
-#       monta os folds de cada experimento; com o split.csv do dividir_dataset.py, as fotos do teste final ficam de fora
-#   python classificacao/experimentos/validacao_cruzada.py train <saida> <exp> <fold> <seed>
+#   python classificacao/scripts/modelo/1_validacao_cruzada.py prep <saida> [split.csv]
+#       monta os folds de cada experimento; com o split.csv do 4_dividir_dataset.py, as fotos do teste final ficam de fora
+#   python classificacao/scripts/modelo/1_validacao_cruzada.py train <saida> <exp> <fold> <seed>
 #       treina e avalia um fold
-#   python classificacao/experimentos/validacao_cruzada.py report <saida>
+#   python classificacao/scripts/modelo/1_validacao_cruzada.py report <saida>
 #       junta as previsoes e calcula as metricas
 CLASSES = ("alta-ocupacao", "baixa-ocupacao", "meio-termo")
 K = 5
 GAP = timedelta(seconds=20)
-RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # classificacao/experimentos/ -> raiz
+RAIZ = str(Path(__file__).resolve().parents[3])   # classificacao/scripts/modelo/ -> raiz
 
 # Experimentos: dados extras no treino + hiperparametros (o resto e igual ao notebook)
 EXPS = {
@@ -74,7 +75,7 @@ def inventario(fora=()):
     # Liga cada inpainting a foto de origem; sem origem na validacao cruzada (teste final), fica de fora
     origem = {os.path.splitext(r["nome"])[0]: r["nome"] for r in reais}
     inp = [dict(r, origens=[origem[r["stem"]]]) for r in inp if r["stem"] in origem]
-    # IA: origens descobertas por classificacao/experimentos/origem_ia.py; sem origem listada, entra em todo fold
+    # IA: origens descobertas por classificacao/scripts/dataset/3_origem_ia.py; sem origem listada, entra em todo fold
     origem_ia = {}
     for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "origem_ia.csv"))):
         origem_ia.setdefault(r["imagem"], []).append(r["origem"])
@@ -104,7 +105,7 @@ def folds(reais):
     return melhor[1]
 
 def folds_ingenuos(todas):
-    # Como a versao antiga do dividir_dataset.py: sorteio estratificado imagem a imagem, sem olhar sequencia nem origem
+    # Como a versao antiga do 4_dividir_dataset.py: sorteio estratificado imagem a imagem, sem olhar sequencia nem origem
     from sklearn.model_selection import StratifiedKFold
     skf = StratifiedKFold(n_splits=K, shuffle=True, random_state=0)
     y = [r["classe"] for r in todas]

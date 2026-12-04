@@ -7,14 +7,14 @@ from comum import (BASE, DADOS_BASE, EXPERIMENTOS, combinar, motivo, escolher_of
 
 # Junta os treinos da busca (<resultados>/busca/*/metricas_val.json) e decide olhando só a VALIDAÇÃO:
 # - final.json: as mudanças que superaram a base por mais que o ruído entre sementes, a melhor de cada dimensão
-#   (comum.combinar). Com duas ou mais, treine a combinação: python deteccao/treinar.py --exp final
+#   (comum.combinar). Com duas ou mais, treine a combinação: python deteccao/scripts/2_treinar.py --exp final
 # - oficial.json: o experimento de maior mAP50-95 médio e, dentro dele, a semente de maior nota. O best.pt dessa
-#   semente é o modelo oficial, que o avaliar_teste.py leva ao teste.
+#   semente é o modelo oficial, que o 4_avaliar_teste.py leva ao teste.
 # - busca.csv (um treino por linha), busca.md (tabela para o relatório) e busca.png (gráfico).
 # Busca interrompida: a decisão compara todos nas sementes que todos já têm (comum.sementes_comuns); para usar as
-# outras, complete a busca com o mesmo comando do treinar.py e rode este script de novo.
+# outras, complete a busca com o mesmo comando do 2_treinar.py e rode este script de novo.
 # Rode de novo depois do --exp final, para o final entrar na tabela e na escolha do oficial.
-# Uso: python deteccao/resumir_busca.py [--resultados deteccao/resultados] [--teste-rapido]
+# Uso: python deteccao/scripts/3_resumir_busca.py [--resultados deteccao/resultados] [--teste-rapido]
 COLUNAS_CSV = ("exp", "seed", "P", "R", "F1", "mAP50", "mAP50_95", "epoca_best", "epocas", "tempo_min", "maquina")
 # Cores do gráfico (paleta de referência da skill de visualização): destaque em azul, o resto em cinza
 AZUL, CINZA, TINTA, TINTA2, GRADE, EIXO = "#257de0", "#8a8a8a", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -101,7 +101,7 @@ def main(argv=None):
         r = json.load(open(arq, encoding="utf-8"))
         por_exp.setdefault(r["exp"], []).append(r)
     if "base" not in por_exp:
-        sys.exit(f"nenhum treino da base em {a.resultados}/busca: rode antes python deteccao/treinar.py")
+        sys.exit(f"nenhum treino da base em {a.resultados}/busca: rode antes python deteccao/scripts/2_treinar.py")
     digitais = {str(r.get("dataset")) for rs in por_exp.values() for r in rs}
     if len(digitais) > 1:
         sys.exit(f"os treinos em {a.resultados}/busca usaram datasets diferentes ({', '.join(sorted(digitais))}): "
@@ -164,7 +164,7 @@ def main(argv=None):
         print(f"\nAVISO: fora da comparação até os outros experimentos terem a mesma semente: {', '.join(fora)}")
     print(f"\nfinal.json: {escolhidos or 'nenhuma mudança superou a base'}")
     if len(escolhidos) >= 2 and "final" not in por_exp:
-        print("próximo passo: python deteccao/treinar.py --exp final   (e depois rode este script de novo)")
+        print("próximo passo: python deteccao/scripts/2_treinar.py --exp final   (e depois rode este script de novo)")
     print(f"oficial: {oficial}, semente {melhor['seed']} (mAP50-95 val {melhor['mAP50_95']:.3f}; "
           f"média {m:.3f} ± {d:.3f})")
     print(f"tabela e gráfico em {a.resultados}")

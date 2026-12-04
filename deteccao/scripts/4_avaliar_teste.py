@@ -1,12 +1,12 @@
 import os, sys, csv, json, glob, shutil, argparse, statistics
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.dirname(AQUI)
+RAIZ = os.path.dirname(os.path.dirname(AQUI))   # o script fica em deteccao/scripts/
 sys.path.insert(0, AQUI)
 from comum import (casar, escolher_conf, classe_ocupacao, xyxy, f1, epoca_best, arquivo_data,  # noqa: E402
                    completar_pastas, saida_utf8)
 
-# Avalia o modelo oficial (<resultados>/oficial.json, do resumir_busca.py) no TESTE, uma vez, depois de toda a busca.
+# Avalia o modelo oficial (<resultados>/oficial.json, do 3_resumir_busca.py) no TESTE, uma vez, depois de toda a busca.
 # Grava em <resultados>/teste/:
 # - resumo.json e teste.md: P, R, F1, mAP50 e mAP50-95 no teste do best.pt e do last.pt (model.val com
 #   split="test"), com a época e o mAP50-95 de validação de cada um; graficos_best/ e graficos_last/: matriz de
@@ -20,7 +20,7 @@ from comum import (casar, escolher_conf, classe_ocupacao, xyxy, f1, epoca_best, 
 #   amarelo. erros/: recortes dos falsos positivos mais confiantes (erros_alta_confianca.csv) e dos maiores carros
 #   perdidos (perdidos.csv), para a análise dos erros.
 # E copia o best.pt oficial para <resultados>/modelo_final/, com o limiar de contagem em info.json.
-# Uso: python deteccao/avaliar_teste.py [--dados deteccao/dataset_det] [--resultados ...] [--runs ...] [--device 0]
+# Uso: python deteccao/scripts/4_avaliar_teste.py [--dados deteccao/dataset_det] [--resultados ...] [--runs ...] [--device 0]
 LIMIARES = [round(0.05 * i, 2) for i in range(1, 19)]   # 0,05 a 0,90
 CONF_MIN = 0.01                                        # previsões abaixo disso nem entram na busca do limiar
 IOU_ACERTO = 0.5
@@ -118,12 +118,12 @@ def recortar(origem, destino, c, cor):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Avalia o modelo oficial no teste (uma vez, no fim).")
-    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do preparar_dataset.py")
+    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do 1_preparar_dataset.py")
     ap.add_argument("--resultados", help="padrão: deteccao/resultados")
     ap.add_argument("--runs", help="padrão: deteccao/runs")
     ap.add_argument("--device", help="ex.: 0 (primeira GPU) ou cpu; padrão: a YOLO escolhe")
     ap.add_argument("--workers", type=int, help="processos que carregam as imagens (padrão da YOLO: 8)")
-    ap.add_argument("--teste-rapido", action="store_true", help="usa as pastas do treinar.py --teste-rapido")
+    ap.add_argument("--teste-rapido", action="store_true", help="usa as pastas do 2_treinar.py --teste-rapido")
     a = ap.parse_args(argv)
     completar_pastas(a)
     saida_utf8()
@@ -132,7 +132,7 @@ def main(argv=None):
 
     arq_oficial = os.path.join(a.resultados, "oficial.json")
     if not os.path.exists(arq_oficial):
-        sys.exit(f"falta {arq_oficial}: rode antes python deteccao/resumir_busca.py")
+        sys.exit(f"falta {arq_oficial}: rode antes python deteccao/scripts/3_resumir_busca.py")
     oficial = json.load(open(arq_oficial, encoding="utf-8"))
     met = json.load(open(os.path.join(a.resultados, "busca", oficial["pasta"], "metricas_val.json"), encoding="utf-8"))
     pasta_run = os.path.join(a.runs, oficial["pasta"])
@@ -262,7 +262,7 @@ def main(argv=None):
     shutil.copy2(pesos["best"], os.path.join(final, "best.pt"))
     info = dict(oficial, imgsz=imgsz, conf_contagem=conf, classe="carro", preproc=met["dados"]["preproc"],
                 uso="YOLO('best.pt').predict(foto, imgsz=imgsz, conf=conf_contagem); carros = len(r.boxes)"
-                    + ("; aplique antes o CLAHE do preparar_dataset.py" if met["dados"]["preproc"] == "clahe" else ""))
+                    + ("; aplique antes o CLAHE do 1_preparar_dataset.py" if met["dados"]["preproc"] == "clahe" else ""))
     with open(os.path.join(final, "info.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2, ensure_ascii=False)
 

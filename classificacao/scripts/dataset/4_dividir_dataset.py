@@ -1,4 +1,5 @@
 import sys, os, re, glob, shutil, csv, random
+from pathlib import Path
 from datetime import datetime, timedelta
 
 # Separa as imagens ja classificadas em train/, val/ e test/, no formato da YOLO de classificacao:
@@ -11,8 +12,8 @@ from datetime import datetime, timedelta
 #   val/test, o split.csv registra isso na coluna "obs" para a avaliacao separar essas fotos.
 # - A divisao das sequencias e sorteada varias vezes e fica a mais proxima das proporcoes pedidas em
 #   cada classe. Toda classe tem ao menos 1 foto real no teste; com uma unica foto real, ela vai para o teste.
-# Uso: python classificacao/dividir_dataset.py <pasta_das_imagens> <out_dir> [val] [test] [seed]
-#   ex.: python classificacao/dividir_dataset.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
+# Uso: python classificacao/scripts/dataset/4_dividir_dataset.py <pasta_das_imagens> <out_dir> [val] [test] [seed]
+#   ex.: python classificacao/scripts/dataset/4_dividir_dataset.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 SPLITS = ("train", "val", "test")
 GAP = timedelta(seconds=20)
@@ -87,7 +88,8 @@ for p, c in reais:
     shutil.copy2(p, os.path.join(out_dir, destino[p], c, os.path.basename(p)))
     rows.append((os.path.basename(p), c, destino[p], "real", ""))
 nomes_reais = {os.path.splitext(os.path.basename(p))[0] for p, _ in reais}
-arq_ia = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados", "origem_ia.csv")
+RAIZ = str(Path(__file__).resolve().parents[3])   # este script fica em classificacao/scripts/dataset/
+arq_ia = os.path.join(RAIZ, "dados", "origem_ia.csv")
 origem_ia = {}
 for r in (csv.DictReader(open(arq_ia)) if os.path.exists(arq_ia) else []):
     origem_ia.setdefault(r["imagem"], []).append(os.path.splitext(r["origem"])[0])

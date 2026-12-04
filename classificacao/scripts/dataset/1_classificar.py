@@ -1,8 +1,9 @@
 import sys, os, glob, shutil, csv
+from pathlib import Path
 
 # Classifica cada imagem pela contagem de carros (classe "carro") nas anotacoes YOLO.
 # Motos nao contam: ficam em area propria e nao ocupam vaga de carro.
-# Uso: python classificacao/classificar.py <labels_dir> <images_dir> <out_dir> [extras_dir]
+# Uso: python classificacao/scripts/dataset/1_classificar.py <labels_dir> <images_dir> <out_dir> [extras_dir]
 # extras_dir (opcional): imagens sem anotacao ja classificadas a mao, em extras_dir/<classe>/
 # (ex.: imagens sinteticas, "ia_*" ou "*_inpainting_*"). Sao copiadas como estao.
 # classificacao/rotulos_corrigidos.csv: classe definida a mao para fotos cuja anotacao
@@ -20,7 +21,7 @@ labels_dir, images_dir, out_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 extras_dir = sys.argv[4] if len(sys.argv) > 4 else None
 names = open(glob.glob(os.path.join(labels_dir, "**", "obj.names"), recursive=True)[0]).read().split()
 carro = names.index("carro")
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # este script fica em classificacao/
+RAIZ = str(Path(__file__).resolve().parents[3])   # este script fica em classificacao/scripts/dataset/
 arq_corr = os.path.join(RAIZ, "classificacao", "rotulos_corrigidos.csv")
 corrigidas = {r["imagem"]: r for r in csv.DictReader(open(arq_corr))} if os.path.exists(arq_corr) else {}
 labels = {os.path.splitext(os.path.basename(p))[0]: p

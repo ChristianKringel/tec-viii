@@ -2,8 +2,8 @@ import sys, os
 from ultralytics import YOLO
 
 # Treino oficial, com a mesma configuracao do disciplina/notebooks/yolo_mnist.ipynb (baseline).
-# Uso: python classificacao/avaliacao/treinar.py <dataset_cls> [saida]
-#   ex.: python classificacao/avaliacao/treinar.py classificacao/dataset_cls classificacao/avaliacao/runs
+# Uso: python classificacao/scripts/modelo/2_treinar.py <dataset_cls> [saida]
+#   ex.: python classificacao/scripts/modelo/2_treinar.py classificacao/dataset_cls classificacao/avaliacao/runs
 dados = os.path.abspath(sys.argv[1])
 saida = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "classificacao/avaliacao/runs")
 

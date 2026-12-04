@@ -1,6 +1,6 @@
 # Desenha as caixas dos rotulos YOLO sobre as fotos, para conferir a anotacao: grava <foto>_bbox.jpg na saida.
-# Uso: python dados/desenhar_caixas.py <pasta_dos_rotulos> <pasta_das_imagens> <pasta_saida>
-#   ex.: python dados/desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews
+# Uso: python dados/scripts/2_desenhar_caixas.py <pasta_dos_rotulos> <pasta_das_imagens> <pasta_saida>
+#   ex.: python dados/scripts/2_desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews
 import sys, os, glob
 from PIL import Image, ImageDraw
 

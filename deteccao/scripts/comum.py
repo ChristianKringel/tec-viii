@@ -1,9 +1,9 @@
 import os, re, sys, csv, glob, hashlib, itertools, statistics
 
-# Funções usadas pelos scripts de detecção (preparar_dataset, treinar, resumir_busca, avaliar_teste).
-# Testes: deteccao/test_deteccao.py
+# Funções usadas pelos scripts de detecção (1_preparar_dataset, 2_treinar, 3_resumir_busca, 4_avaliar_teste).
+# Testes: deteccao/scripts/test_deteccao.py
 CLASSE = "carro"
-BAIXA_MAX, MEIO_MAX = 24, 35            # mesmos limites do classificacao/classificar.py
+BAIXA_MAX, MEIO_MAX = 24, 35            # mesmos limites do classificacao/scripts/dataset/1_classificar.py
 CONJUNTOS = ("train", "val", "test")
 MIN_PX = 4                              # caixa com lado menor que isso é clique acidental (a menor real tem 11 px)
 IOU_DUPLICADA = 0.9                     # duas caixas com IoU acima disso são o mesmo carro anotado duas vezes
@@ -198,9 +198,9 @@ def completar_pastas(a):
     _teste_rapido, para o teste da instalação não se misturar com a busca). Sempre absolutos: um caminho relativo
     em project= a YOLO põe dentro de runs/detect/."""
     sufixo = "_teste_rapido" if a.teste_rapido else ""
-    aqui = os.path.dirname(os.path.abspath(__file__))
+    deteccao = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # comum.py fica em deteccao/scripts/
     for campo in ("resultados", "runs"):
-        setattr(a, campo, os.path.abspath(getattr(a, campo) or os.path.join(aqui, campo + sufixo)))
+        setattr(a, campo, os.path.abspath(getattr(a, campo) or os.path.join(deteccao, campo + sufixo)))
 
 
 def impressao_digital(pasta):

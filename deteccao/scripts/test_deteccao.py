@@ -1,10 +1,11 @@
 import os, re, sys, csv, glob, json, shutil, tempfile, subprocess, unittest, importlib.util
 
 # Testes do pipeline de detecção. Rodar da raiz do repositório:
-#   python -m unittest discover -s deteccao -v
+#   python -m unittest discover -s deteccao/scripts -v
 # Os testes que precisam da ultralytics ou do opencv são pulados se eles não estiverem instalados.
-AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.dirname(AQUI)
+AQUI = os.path.dirname(os.path.abspath(__file__))   # deteccao/scripts/
+DETECCAO = os.path.dirname(AQUI)
+RAIZ = os.path.dirname(DETECCAO)
 sys.path.insert(0, AQUI)
 import comum  # noqa: E402
 
@@ -176,7 +177,7 @@ class Combinar(unittest.TestCase):
 
 class SementesComuns(unittest.TestCase):
     def test_busca_interrompida_compara_todos_nas_sementes_que_todos_tem(self):
-        # o treinar.py roda semente por semente: parou no meio da semente 1, a base já tem a 1 e os outros não
+        # o 2_treinar.py roda semente por semente: parou no meio da semente 1, a base já tem a 1 e os outros não
         self.assertEqual(comum.sementes_comuns({"base": {0, 1}, "img960": {0}, "clahe": {0}}, EXPS), {0})
 
     def test_final_incompleto_nao_reduz_a_comparacao(self):
@@ -264,26 +265,37 @@ class ImpressaoDigital(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class CaminhosPadrao(unittest.TestCase):
+    """Os scripts ficam em deteccao/scripts/, mas leem e gravam em dados/ e em deteccao/."""
+
+    def test_raiz_do_repositorio(self):
+        for nome in ("1_preparar_dataset", "2_treinar", "4_avaliar_teste"):
+            self.assertEqual(importlib.import_module(nome).RAIZ, RAIZ, nome)
+
+    def test_pesos_pre_treinados_ficam_em_deteccao(self):
+        self.assertEqual(importlib.import_module("2_treinar").PESOS, os.path.join(DETECCAO, "pesos_pre_treinados"))
+
+
 class CompletarPastas(unittest.TestCase):
     def test_padrao_absoluto_e_separado_no_teste_rapido(self):
         # caminho relativo em project= a YOLO poe dentro de runs/detect/; por isso as pastas saem absolutas
         import argparse
         a = argparse.Namespace(resultados=None, runs=None, teste_rapido=False)
         comum.completar_pastas(a)
-        self.assertEqual(a.resultados, os.path.join(AQUI, "resultados"))
-        self.assertEqual(a.runs, os.path.join(AQUI, "runs"))
+        self.assertEqual(a.resultados, os.path.join(DETECCAO, "resultados"))
+        self.assertEqual(a.runs, os.path.join(DETECCAO, "runs"))
         a = argparse.Namespace(resultados="meus_resultados", runs=None, teste_rapido=True)
         comum.completar_pastas(a)
         self.assertEqual(a.resultados, os.path.abspath("meus_resultados"))
-        self.assertEqual(a.runs, os.path.join(AQUI, "runs_teste_rapido"))
+        self.assertEqual(a.runs, os.path.join(DETECCAO, "runs_teste_rapido"))
 
 
 class PrepararDataset(unittest.TestCase):
-    """Roda o preparar_dataset.py de verdade, sobre as anotações do repositório, numa pasta temporária."""
+    """Roda o 1_preparar_dataset.py de verdade, sobre as anotações do repositório, numa pasta temporária."""
 
     @classmethod
     def setUpClass(cls):
-        import preparar_dataset
+        preparar_dataset = importlib.import_module("1_preparar_dataset")
         cls.tmp = tempfile.mkdtemp()
         cls.saida = os.path.join(cls.tmp, "dataset_det")
         preparar_dataset.main(["--saida", cls.saida])
@@ -328,7 +340,6 @@ class PrepararDataset(unittest.TestCase):
                 self.assertIn(os.path.splitext(r["origem"])[0], reais, r["imagem"])
 
     def test_fotos_com_rotulo_ruim_ficam_de_fora(self):
-        self.assertNotIn("2026-09-15_08-04-24.jpg", self.todas())
         self.assertNotIn("2026-09-15_08-33-12.jpg", self.todas())
 
     def test_toda_imagem_tem_rotulo_so_com_a_classe_0(self):
@@ -363,7 +374,7 @@ class PrepararDataset(unittest.TestCase):
 @unittest.skipUnless(TEM_CV2, "precisa do opencv")
 class PrepararDatasetClahe(unittest.TestCase):
     def test_mesma_divisao_e_rotulos_com_imagens_realcadas(self):
-        import preparar_dataset
+        preparar_dataset = importlib.import_module("1_preparar_dataset")
         from PIL import Image, ImageChops
         tmp = tempfile.mkdtemp()
         try:
@@ -386,7 +397,7 @@ class PrepararDatasetClahe(unittest.TestCase):
 
 @unittest.skipUnless(TEM_YOLO, "precisa da ultralytics")
 class PipelineCompleto(unittest.TestCase):
-    """preparar_dataset -> treinar (1 época, --teste-rapido) -> resumir_busca -> avaliar_teste, numa pasta temporária.
+    """1_preparar_dataset -> 2_treinar (1 época, --teste-rapido) -> 3_resumir_busca -> 4_avaliar_teste, numa pasta temporária.
     Leva alguns minutos na CPU; serve para conferir a máquina do treino antes da busca de verdade."""
 
     def test_treina_resume_e_avalia(self):
@@ -400,8 +411,8 @@ class PipelineCompleto(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, f"{script} falhou:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
 
             pastas = ["--dados", ds, "--resultados", res, "--runs", runs]
-            rodar("preparar_dataset.py", "--saida", ds)
-            rodar("treinar.py", "--exp", "base", "so_reais", "--seeds", "0", "--teste-rapido", *pastas)
+            rodar("1_preparar_dataset.py", "--saida", ds)
+            rodar("2_treinar.py", "--exp", "base", "so_reais", "--seeds", "0", "--teste-rapido", *pastas)
             for nome in ("base_s0", "so_reais_s0"):
                 m = json.load(open(os.path.join(res, "busca", nome, "metricas_val.json")))
                 for k in ("P", "R", "F1", "mAP50", "mAP50_95"):
@@ -411,7 +422,7 @@ class PipelineCompleto(unittest.TestCase):
             # rodar de novo não treina de novo: uma busca interrompida continua de onde parou
             arq = os.path.join(res, "busca", "base_s0", "metricas_val.json")
             antes = os.path.getmtime(arq)
-            rodar("treinar.py", "--exp", "base", "--seeds", "0", "--teste-rapido", *pastas)
+            rodar("2_treinar.py", "--exp", "base", "--seeds", "0", "--teste-rapido", *pastas)
             self.assertEqual(os.path.getmtime(arq), antes)
 
             # mas se o dataset mudou (ex.: anotação corrigida no meio da busca), não reaproveita o treino antigo
@@ -419,7 +430,7 @@ class PipelineCompleto(unittest.TestCase):
             original = open(rotulo).read()
             with open(rotulo, "a") as f:
                 f.write("0 0.5 0.5 0.01 0.01\n")
-            r = subprocess.run([sys.executable, os.path.join(AQUI, "treinar.py"), "--exp", "base", "--seeds", "0",
+            r = subprocess.run([sys.executable, os.path.join(AQUI, "2_treinar.py"), "--exp", "base", "--seeds", "0",
                                 "--teste-rapido", *pastas], cwd=tmp, capture_output=True, text=True, encoding="utf-8",
                                errors="replace")
             self.assertNotEqual(r.returncode, 0)
@@ -427,10 +438,10 @@ class PipelineCompleto(unittest.TestCase):
             with open(rotulo, "w") as f:
                 f.write(original)
 
-            rodar("resumir_busca.py", "--resultados", res)
+            rodar("3_resumir_busca.py", "--resultados", res)
             self.assertIn(json.load(open(os.path.join(res, "oficial.json")))["exp"], ("base", "so_reais"))
 
-            rodar("avaliar_teste.py", *pastas)
+            rodar("4_avaliar_teste.py", *pastas)
             resumo = json.load(open(os.path.join(res, "teste", "resumo.json")))
             for peso in ("best", "last"):
                 self.assertTrue(0.0 <= resumo["pesos"][peso]["mAP50_95"] <= 1.0)

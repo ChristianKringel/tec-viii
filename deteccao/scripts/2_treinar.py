@@ -1,7 +1,7 @@
 import os, sys, json, time, shutil, argparse, platform
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.dirname(AQUI)
+RAIZ = os.path.dirname(os.path.dirname(AQUI))   # o script fica em deteccao/scripts/
 sys.path.insert(0, AQUI)
 from comum import (BASE, DADOS_BASE, EXPERIMENTOS, SEEDS, f1, epoca_best, arquivo_data,  # noqa: E402
                    impressao_digital, completar_pastas, saida_utf8)
@@ -16,11 +16,11 @@ from comum import (BASE, DADOS_BASE, EXPERIMENTOS, SEEDS, f1, epoca_best, arquiv
 # - Treino que já tem metricas_val.json é pulado: rodar o mesmo comando de novo continua a busca de onde parou
 #   (um treino interrompido no meio recomeça do zero). Se os rótulos ou a divisão mudaram desde aquele treino
 #   (comum.impressao_digital), o script para em vez de misturar datasets.
-# - --exp final: treina a combinação escolhida por resumir_busca.py (<resultados>/final.json).
+# - --exp final: treina a combinação escolhida por 3_resumir_busca.py (<resultados>/final.json).
 # - --teste-rapido: 1 época com imagens de 320 px, só para conferir a instalação. As notas não valem nada e vão para
 #   deteccao/resultados_teste_rapido e deteccao/runs_teste_rapido.
-# Uso: python deteccao/treinar.py [--exp base img960 ...] [--seeds 0 1 2] [--device 0] [--workers 4] [--teste-rapido]
-PESOS = os.path.join(AQUI, "pesos_pre_treinados")   # a YOLO baixa aqui o yolo26n.pt/yolo26s.pt (COCO) na 1ª vez
+# Uso: python deteccao/scripts/2_treinar.py [--exp base img960 ...] [--seeds 0 1 2] [--device 0] [--workers 4] [--teste-rapido]
+PESOS = os.path.join(RAIZ, "deteccao", "pesos_pre_treinados")   # a YOLO baixa aqui o yolo26n.pt/yolo26s.pt (COCO) na 1ª vez
 RAPIDO = dict(epochs=1, imgsz=320, batch=4)
 
 
@@ -31,7 +31,7 @@ def configuracao(exp, resultados):
         return {**BASE, **treino}, {**DADOS_BASE, **dados}
     arq = os.path.join(resultados, "final.json")
     if not os.path.exists(arq):
-        sys.exit(f"falta {arq}: rode antes python deteccao/resumir_busca.py")
+        sys.exit(f"falta {arq}: rode antes python deteccao/scripts/3_resumir_busca.py")
     f = json.load(open(arq, encoding="utf-8"))
     if len(f["escolhidos"]) < 2:
         print(f"final = {f['escolhidos'] or ['base']}: igual a um experimento já treinado, nada a treinar")
@@ -48,7 +48,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Treina os experimentos da busca de hiperparâmetros (detecção).")
     ap.add_argument("--exp", nargs="+", default=list(EXPERIMENTOS), choices=list(EXPERIMENTOS) + ["final"])
     ap.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
-    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do preparar_dataset.py")
+    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do 1_preparar_dataset.py")
     ap.add_argument("--resultados", help="padrão: deteccao/resultados")
     ap.add_argument("--runs", help="padrão: deteccao/runs")
     ap.add_argument("--device", help="ex.: 0 (primeira GPU) ou cpu; padrão: a YOLO escolhe")
@@ -59,7 +59,7 @@ def main(argv=None):
     saida_utf8()
     a.dados = os.path.abspath(a.dados)
     if not os.path.exists(os.path.join(a.dados, "data.yaml")):
-        sys.exit(f"falta o dataset em {a.dados}: rode antes python deteccao/preparar_dataset.py")
+        sys.exit(f"falta o dataset em {a.dados}: rode antes python deteccao/scripts/1_preparar_dataset.py")
     digital = impressao_digital(a.dados)
 
     import ultralytics
@@ -88,7 +88,7 @@ def main(argv=None):
                 treino.update(RAPIDO)
             data = arquivo_data(a.dados, dados)
             if not os.path.exists(data):
-                sys.exit(f"falta {data}: rode python deteccao/preparar_dataset.py"
+                sys.exit(f"falta {data}: rode python deteccao/scripts/1_preparar_dataset.py"
                          + (" --clahe" if dados["preproc"] == "clahe" else ""))
 
             print(f"\n===== {nome}: {treino} {dados} =====", flush=True)

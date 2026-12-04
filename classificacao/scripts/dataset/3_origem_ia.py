@@ -5,9 +5,9 @@ import numpy as np
 # Descobre de qual foto real cada imagem gerada por IA (ia_*) foi editada: compara pontos SIFT
 # do fundo (predio, postes, guarda-corpo) e conta os que batem numa homografia (RANSAC). Com mais de
 # LIMIAR pontos, a foto e considerada origem; pode haver mais de uma (fotos quase iguais da mesma sequencia).
-# Saida: dados/origem_ia.csv (imagem, origem, pontos), usado pelo classificacao/dividir_dataset.py, pelo
-# classificacao/experimentos/validacao_cruzada.py e pelo deteccao/preparar_dataset.py.
-# Uso: python classificacao/experimentos/origem_ia.py [pasta_das_imagens] [saida.csv]
+# Saida: dados/origem_ia.csv (imagem, origem, pontos), usado pelo 4_dividir_dataset.py, pelo
+# classificacao/scripts/modelo/1_validacao_cruzada.py e pelo deteccao/scripts/1_preparar_dataset.py.
+# Uso: python classificacao/scripts/dataset/3_origem_ia.py [pasta_das_imagens] [saida.csv]
 LIMIAR = 250
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join("classificacao", "imagens")
 saida = sys.argv[2] if len(sys.argv) > 2 else os.path.join("dados", "origem_ia.csv")
