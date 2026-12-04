@@ -20,7 +20,7 @@ class Classify(unittest.TestCase):
         try:
             os.makedirs(os.path.join(tmp, "img"))
             shutil.copy2(os.path.join(RAIZ, "dados", "anotacoes", "imagens", nome), os.path.join(tmp, "img"))
-            rodar(os.path.join("scripts", "classify.py"), os.path.join("dados", "anotacoes"), os.path.join(tmp, "img"), os.path.join(tmp, "out"))
+            rodar(os.path.join("classificacao", "classificar.py"), os.path.join("dados", "anotacoes"), os.path.join(tmp, "img"), os.path.join(tmp, "out"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "out", "meio-termo", nome)))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -39,7 +39,7 @@ class Split(unittest.TestCase):
                          os.path.join(cls, "meio-termo"))
             shutil.copy2(os.path.join(RAIZ, "dados", "anotacoes", "imagens", "ia_004.jpg"),
                          os.path.join(cls, "baixa-ocupacao"))
-            rodar(os.path.join("scripts", "split.py"), cls, os.path.join(tmp, "out"), "0.25", "0.25", "0")
+            rodar(os.path.join("classificacao", "dividir_dataset.py"), cls, os.path.join(tmp, "out"), "0.25", "0.25", "0")
             linhas = {r["imagem"]: r for r in csv.DictReader(open(os.path.join(tmp, "out", "split.csv")))}
             self.assertEqual(linhas["ia_004.jpg"]["conjunto"], "train")
             self.assertEqual(linhas["ia_004.jpg"]["obs"],
