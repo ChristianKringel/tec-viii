@@ -15,3 +15,5 @@ deteccao/runs_teste_rapido/
 deteccao/resultados_teste_rapido/
 deteccao/pesos_pre_treinados/
 /yolo26*.pt
+# material da aula e da UFPel (manuais, guias, slides, notebooks do professor): fica so na maquina, fora do git
+disciplina/
