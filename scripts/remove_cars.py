@@ -180,7 +180,7 @@ for nome in nomes:
         saida = Image.composite(lama(img, mask).crop((0, 0, w, h)), img, mask)
         n_depois = alvo
         assert classe(n_depois) == alvo_classe
-        arq = f"gerada_{stem}_{alvo_classe.split('-')[0]}{SUFIXO}.jpg"
+        arq = f"{stem}_inpainting_{alvo_classe.split('-')[0]}{SUFIXO}.jpg"
         saida.save(os.path.join(out_dir, alvo_classe, arq), quality=95)
 
         # Anotacao nova: so os objetos mantidos

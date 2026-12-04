@@ -5,8 +5,8 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, escolher_divisao, limpar_rotulos,  # noqa: E402
-                   saida_utf8)
+from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, eh_sintetica, escolher_divisao,  # noqa: E402
+                   limpar_rotulos, saida_utf8)
 
 # Monta o dataset de detecção no formato da YOLO: images/ e labels/ com train, val e test, e o data.yaml.
 # - Uma classe só, "carro". As 17 motos ficam de fora: as 10 reais são todas da sequência das 08:28 de 15/09,
@@ -24,9 +24,9 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, escolher_d
 #   aula de pré-processamento) em todas as imagens: pré-processamento vale para treino, validação e teste.
 # Uso: python deteccao/preparar_dataset.py [--saida deteccao/dataset_det] [--clahe]
 EXCLUIDAS = {
-    "WhatsApp Image 2026-09-15 at 08.04.24": "rótulo vazio: pátio cheio sem nenhuma caixa (já tinha sido "
-                                             "descartada como repetida na entrega do dataset)",
-    "WhatsApp Image 2026-09-15 at 08.33.12": "anotação incompleta: ~10 carros sem caixa (ver rotulos_corrigidos.csv)",
+    "2026-09-15_08-04-24": "rótulo vazio: pátio cheio sem nenhuma caixa (já tinha sido "
+                           "descartada como repetida na entrega do dataset)",
+    "2026-09-15_08-33-12": "anotação incompleta: ~10 carros sem caixa (ver rotulos_corrigidos.csv)",
 }
 ALVO = (0.5, 0.2, 0.3)
 YAML = """# Dataset de deteccao gerado por deteccao/preparar_dataset.py (nao editar a mao).
@@ -76,7 +76,7 @@ def main(argv=None):
                 print(f"AVISO: {motivo} em {stem}: {linha}")
 
     # Divisão das fotos reais por dia; sintéticas seguem a origem
-    reais = sorted(s for s in imagens if not s.startswith("gerada_") and s not in EXCLUIDAS)
+    reais = sorted(s for s in imagens if not eh_sintetica(s) and s not in EXCLUIDAS)
     caixas_dia = Counter()
     for s in reais:
         caixas_dia[dia_da_foto(s)] += len(rotulos[s])
@@ -86,7 +86,7 @@ def main(argv=None):
               if s in imagens]
     linhas += [(s, "real", dia_da_foto(s), "", destino[s], len(rotulos[s]), "") for s in reais]
     for s in sorted(imagens):
-        if not s.startswith("gerada_"):
+        if not eh_sintetica(s):
             continue
         o = origem_inpainting(s)
         origens = [o] if o else origem_ia.get(s, [])
@@ -106,7 +106,7 @@ def main(argv=None):
         os.makedirs(os.path.join(a.saida, "images", c))
         os.makedirs(os.path.join(a.saida, "labels", c))
     for s, c in destino.items():
-        for conj in (c, "train_reais") if (c == "train" and not s.startswith("gerada_")) else (c,):
+        for conj in (c, "train_reais") if (c == "train" and not eh_sintetica(s)) else (c,):
             shutil.copy2(imagens[s], os.path.join(a.saida, "images", conj, os.path.basename(imagens[s])))
             with open(os.path.join(a.saida, "labels", conj, s + ".txt"), "w") as f:
                 f.write("\n".join(rotulos[s]) + "\n")
@@ -120,7 +120,7 @@ def main(argv=None):
 
     # Conferência (o manual de divisão pede a tabela no fim)
     for s, c in destino.items():
-        if s.startswith("gerada_"):
+        if eh_sintetica(s):
             assert c == "train", s
     dias_por_conj = defaultdict(set)
     for s in reais:
@@ -136,7 +136,7 @@ def main(argv=None):
     print(f"\n{'conjunto':10s}{'reais':>7s}{'sintéticas':>12s}{'carros (reais)':>16s}{'%':>7s}{'carros (todas)':>16s}")
     for c in CONJUNTOS:
         r = [s for s in reais if destino[s] == c]
-        si = [s for s, d in destino.items() if d == c and s.startswith("gerada_")]
+        si = [s for s, d in destino.items() if d == c and eh_sintetica(s)]
         cr = sum(len(rotulos[s]) for s in r)
         print(f"{c:10s}{len(r):7d}{len(si):12d}{cr:16d}{cr / total:7.1%}{cr + sum(len(rotulos[s]) for s in si):16d}")
     print(f"descartadas (origem em val/teste): {sum(r[4] == 'descartada' for r in linhas)}")

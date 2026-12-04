@@ -30,11 +30,12 @@ def coincidentes(a, b):
     return int(mask.sum()) if mask is not None else 0
 
 arquivos = [p for p in sorted(glob.glob(os.path.join(src, "*", "*"))) if not p.endswith(".csv")]
-reais = {os.path.basename(p): pontos(p) for p in arquivos if not os.path.basename(p).startswith("gerada_")}
+reais = {os.path.basename(p): pontos(p) for p in arquivos
+         if not os.path.basename(p).startswith("ia_") and "_inpainting_" not in os.path.basename(p)}
 linhas = []
 for p in arquivos:
     nome = os.path.basename(p)
-    if not nome.startswith("gerada_image"):
+    if not nome.startswith("ia_"):
         continue
     f = pontos(p)
     for real, n in sorted(((r, coincidentes(f, fr)) for r, fr in reais.items()), key=lambda x: -x[1]):

@@ -14,29 +14,41 @@ NOMES = ["carro", "suv_picape", "moto", "vaga_livre"]   # o dados/anotacoes/obj.
 
 
 class DiaDaFoto(unittest.TestCase):
-    def test_whatsapp(self):
-        self.assertEqual(comum.dia_da_foto("WhatsApp Image 2026-09-15 at 08.04.10 (1)"), "2026-09-15")
-
-    def test_camera(self):
-        self.assertEqual(comum.dia_da_foto("20261020_085059"), "2026-10-20")
-        self.assertEqual(comum.dia_da_foto("MVIMG_20261020_093613"), "2026-10-20")
+    def test_nome_padrao(self):
+        self.assertEqual(comum.dia_da_foto("2026-09-15_08-04-10_1"), "2026-09-15")
+        self.assertEqual(comum.dia_da_foto("2026-10-20_09-36-13"), "2026-10-20")
 
     def test_sem_data_e_erro(self):
-        with self.assertRaises(ValueError):
-            comum.dia_da_foto("foto_qualquer")
+        for nome in ("foto_qualquer", "ia_007", "WhatsApp Image 2026-09-15 at 08.04.10"):
+            with self.assertRaises(ValueError, msg=nome):
+                comum.dia_da_foto(nome)
 
 
 class OrigemInpainting(unittest.TestCase):
     def test_nomes(self):
         casos = {
-            "gerada_WhatsApp Image 2026-09-15 at 08.04.10_baixa": "WhatsApp Image 2026-09-15 at 08.04.10",
-            "gerada_WhatsApp Image 2026-09-07 at 15.13.08 (1)_meio": "WhatsApp Image 2026-09-07 at 15.13.08 (1)",
-            "gerada_WhatsApp Image 2026-09-15 at 08.27.31_baixa_v2": "WhatsApp Image 2026-09-15 at 08.27.31",
-            "gerada_image001": None,
-            "WhatsApp Image 2026-09-15 at 08.04.10": None,
+            "2026-09-15_08-04-10_inpainting_baixa": "2026-09-15_08-04-10",
+            "2026-09-07_15-13-08_1_inpainting_meio": "2026-09-07_15-13-08_1",
+            "2026-09-15_08-27-31_inpainting_baixa_v2": "2026-09-15_08-27-31",
+            "ia_001": None,
+            "2026-09-15_08-04-10": None,
         }
         for stem, esperado in casos.items():
             self.assertEqual(comum.origem_inpainting(stem), esperado, stem)
+
+
+class EhSintetica(unittest.TestCase):
+    def test_nomes(self):
+        casos = {
+            "2026-09-15_08-04-10_inpainting_baixa": True,
+            "2026-09-15_08-27-31_inpainting_baixa_v2.jpg": True,
+            "ia_007": True,
+            "ia_001.png": True,
+            "2026-09-15_08-04-10_1": False,
+            "2026-10-20_09-36-13.jpg": False,
+        }
+        for nome, esperado in casos.items():
+            self.assertEqual(comum.eh_sintetica(nome), esperado, nome)
 
 
 class EscolherDivisao(unittest.TestCase):
@@ -294,7 +306,7 @@ class PrepararDataset(unittest.TestCase):
         dias = {}
         for c in ("train", "val", "test"):
             for n in self.pasta(c):
-                if not n.startswith("gerada_"):
+                if not comum.eh_sintetica(n):
                     d = re.search(r"(\d{4})-?(\d{2})-?(\d{2})", n).groups()
                     dias.setdefault(d, set()).add(c)
         for d, conjs in dias.items():
@@ -302,13 +314,13 @@ class PrepararDataset(unittest.TestCase):
 
     def test_validacao_e_teste_so_tem_fotos_reais(self):
         for c in ("val", "test"):
-            self.assertEqual([n for n in self.pasta(c) if n.startswith("gerada_")], [], c)
+            self.assertEqual([n for n in self.pasta(c) if comum.eh_sintetica(n)], [], c)
 
     def test_sintetica_so_entra_com_a_origem_no_treino(self):
         treino = {os.path.splitext(n)[0] for n in self.pasta("train")}
-        reais = {n for n in treino if not n.startswith("gerada_")}
+        reais = {n for n in treino if not comum.eh_sintetica(n)}
         for n in treino:
-            m = re.match(r"gerada_(.+)_(baixa|meio)(_v\d+)?$", n)
+            m = re.match(r"(.+)_inpainting_(baixa|meio)(_v\d+)?$", n)
             if m:
                 self.assertIn(m.group(1), reais, n)
         for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "origem_ia.csv"), encoding="utf-8")):
@@ -316,8 +328,8 @@ class PrepararDataset(unittest.TestCase):
                 self.assertIn(os.path.splitext(r["origem"])[0], reais, r["imagem"])
 
     def test_fotos_com_rotulo_ruim_ficam_de_fora(self):
-        self.assertNotIn("WhatsApp Image 2026-09-15 at 08.04.24.jpeg", self.todas())
-        self.assertNotIn("WhatsApp Image 2026-09-15 at 08.33.12.jpeg", self.todas())
+        self.assertNotIn("2026-09-15_08-04-24.jpg", self.todas())
+        self.assertNotIn("2026-09-15_08-33-12.jpg", self.todas())
 
     def test_toda_imagem_tem_rotulo_so_com_a_classe_0(self):
         for c in ("train", "val", "test"):
@@ -329,14 +341,14 @@ class PrepararDataset(unittest.TestCase):
 
     def test_motos_nao_viram_carro(self):
         # 08.28.34 (2) tem 32 carros e 5 motos na anotação original
-        nome = "WhatsApp Image 2026-09-15 at 08.28.34 (2).txt"
+        nome = "2026-09-15_08-28-34_2.txt"
         achados = [os.path.join(self.saida, "labels", c, nome) for c in ("train", "val", "test")
                    if os.path.exists(os.path.join(self.saida, "labels", c, nome))]
         self.assertEqual(len(achados), 1)
         self.assertEqual(len([l for l in open(achados[0]).read().splitlines() if l.strip()]), 32)
 
     def test_treino_so_reais_e_o_treino_sem_sinteticas(self):
-        self.assertEqual(self.pasta("train_reais"), [n for n in self.pasta("train") if not n.startswith("gerada_")])
+        self.assertEqual(self.pasta("train_reais"), [n for n in self.pasta("train") if not comum.eh_sintetica(n)])
 
     @unittest.skipUnless(TEM_YOLO, "precisa da ultralytics")
     def test_a_yolo_le_os_dois_data_yaml(self):

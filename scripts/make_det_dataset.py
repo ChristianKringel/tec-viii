@@ -19,7 +19,7 @@ SPLITS = ("train", "val", "test")
 GAP = timedelta(seconds=20)
 TENTATIVAS = 2000
 EXCLUIR = {
-    "WhatsApp Image 2026-09-15 at 08.04.24",   # rotulo vazio, mas a foto tem dezenas de carros
+    "2026-09-15_08-04-24",   # rotulo vazio, mas a foto tem dezenas de carros
 }
 
 ap = argparse.ArgumentParser()
@@ -45,11 +45,11 @@ for i, n in enumerate(nomes_orig):
         mapa[i] = novas.index(alvo)
 
 def quando(nome):
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2}) at (\d{2})\.(\d{2})\.(\d{2})", nome)
-    if m:
-        return datetime(*map(int, m.groups()))
-    m = re.search(r"(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})", nome)
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})", nome)
     return datetime(*map(int, m.groups())) if m else None
+
+def eh_sintetica(nome):   # inpainting ("<foto>_inpainting_<baixa|meio>[_v<n>]") ou editada por IA ("ia_<n>")
+    return nome.startswith("ia_") or "_inpainting_" in nome
 
 # Le imagens e rotulos (ja sem duplicatas e com as classes remapeadas)
 pasta_img = os.path.join(a.src, "imagens")
@@ -84,8 +84,8 @@ def caixas(nome):
         cont[int(l.split()[0])] += 1
     return cont
 
-reais = [n for n in itens if not n.startswith("gerada_")]
-sinteticas = [n for n in itens if n.startswith("gerada_")]
+reais = [n for n in itens if not eh_sintetica(n)]
+sinteticas = [n for n in itens if eh_sintetica(n)]
 
 # Sequencias de fotos reais; foto sem data no nome vira uma sequencia sozinha
 sem_data = [n for n in reais if quando(n) is None]
@@ -137,7 +137,7 @@ destino = melhor[1]
 # Sinteticas: so no treino; inpainting com origem fora do treino e descartado
 no_treino = {n for n, s in destino.items() if s == "train"}
 for n in sinteticas:
-    m = re.match(r"gerada_(.*)_(baixa|meio)(_v\d+)?$", n)
+    m = re.match(r"(.*)_inpainting_(baixa|meio)(_v\d+)?$", n)
     destino[n] = "descartada" if (m and m.group(1) in itens and m.group(1) not in no_treino) else "train"
 
 shutil.rmtree(a.out, ignore_errors=True)
@@ -147,7 +147,7 @@ for s in SPLITS:
 rows = []
 for n, s in sorted(destino.items()):
     img, linhas = itens[n]
-    tipo = "sintetica" if n.startswith("gerada_") else "real"
+    tipo = "sintetica" if eh_sintetica(n) else "real"
     rows.append([os.path.basename(img), s, tipo] + caixas(n))
     if s == "descartada":
         continue

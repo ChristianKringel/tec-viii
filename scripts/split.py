@@ -24,18 +24,18 @@ test_frac = float(sys.argv[4]) if len(sys.argv) > 4 else 0.15
 seed = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 
 def quando(nome):
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2}) at (\d{2})\.(\d{2})\.(\d{2})", nome)
-    if m:
-        return datetime(*map(int, m.groups()))
-    m = re.search(r"(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})", nome)
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})", nome)
     return datetime(*map(int, m.groups())) if m else None
+
+def eh_sintetica(nome):   # inpainting ("<foto>_inpainting_<baixa|meio>[_v<n>]") ou editada por IA ("ia_<n>")
+    return nome.startswith("ia_") or "_inpainting_" in nome
 
 classes = sorted(d for d in os.listdir(src_dir) if os.path.isdir(os.path.join(src_dir, d)))
 reais, sinteticas = [], []
 for c in classes:
     for p in sorted(glob.glob(os.path.join(src_dir, c, "*"))):
         if p.lower().endswith(EXTENSOES):
-            (sinteticas if os.path.basename(p).startswith("gerada_") else reais).append((p, c))
+            (sinteticas if eh_sintetica(os.path.basename(p)) else reais).append((p, c))
 
 # Sequencias de fotos reais; foto sem data no nome vira uma sequencia sozinha
 sem_data = [r for r in reais if quando(os.path.basename(r[0])) is None]
@@ -92,7 +92,7 @@ origem_ia = {}
 for r in (csv.DictReader(open(arq_ia)) if os.path.exists(arq_ia) else []):
     origem_ia.setdefault(r["imagem"], []).append(os.path.splitext(r["origem"])[0])
 for p, c in sinteticas:
-    m = re.match(r"gerada_(.*)_(baixa|meio)(_v\d+)?$", os.path.splitext(os.path.basename(p))[0])
+    m = re.match(r"(.*)_inpainting_(baixa|meio)(_v\d+)?$", os.path.splitext(os.path.basename(p))[0])
     if m and m.group(1) in nomes_reais and m.group(1) not in no_treino:
         rows.append((os.path.basename(p), c, "descartada", "sintetica", ""))   # inpainting com origem em val/test
         continue

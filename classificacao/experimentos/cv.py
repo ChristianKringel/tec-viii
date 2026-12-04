@@ -37,10 +37,7 @@ EXPS = {
 PADRAO = dict(imgsz=224, fliplr=0.0, epochs=30, model="yolo26n-cls.pt")
 
 def quando(nome):
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2}) at (\d{2})\.(\d{2})\.(\d{2})", nome)
-    if m:
-        return datetime(*map(int, m.groups()))
-    m = re.search(r"(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})", nome)
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})", nome)
     return datetime(*map(int, m.groups())) if m else None
 
 def inventario(fora=()):
@@ -49,10 +46,10 @@ def inventario(fora=()):
     for c in CLASSES:
         for p in sorted(glob.glob(os.path.join(RAIZ, "classificacao", "imagens", c, "*"))):
             nome = os.path.basename(p)
-            m = re.match(r"gerada_(WhatsApp.*)_(baixa|meio)\.jpg$", nome)
-            if m:   # inpainting aprovado: gerada_<stem da origem>_<baixa|meio>.jpg
+            m = re.match(r"(.+)_inpainting_(baixa|meio)\.jpg$", nome)
+            if m:   # inpainting aprovado: <stem da origem>_inpainting_<baixa|meio>.jpg
                 inp.append(dict(nome=nome, caminho=p, classe=c, tipo="inp", stem=m.group(1)))
-            elif nome.startswith("gerada_"):
+            elif nome.startswith("ia_") or "_inpainting_" in nome:
                 ia.append(dict(nome=nome, caminho=p, classe=c, tipo="ia"))
             elif nome not in fora:
                 reais.append(dict(nome=nome, caminho=p, classe=c, tipo="real"))
@@ -70,7 +67,7 @@ def inventario(fora=()):
         for p in sorted(glob.glob(os.path.join(RAIZ, "teste-remocao", "v4", c, "*_v[0-9].jpg"))):
             nome = os.path.basename(p)
             if nome not in rejeitadas:
-                stem = re.match(r"gerada_(.*)_(baixa|meio)_v\d+\.jpg$", nome).group(1)
+                stem = re.match(r"(.*)_inpainting_(baixa|meio)_v\d+\.jpg$", nome).group(1)
                 inp.append(dict(nome=nome, caminho=p, classe=c, tipo="var", stem=stem))
     # Liga cada inpainting a foto de origem; sem origem na validacao cruzada (teste final), fica de fora
     origem = {os.path.splitext(r["nome"])[0]: r["nome"] for r in reais}

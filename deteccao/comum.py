@@ -26,17 +26,22 @@ SEEDS = (0, 1, 2)
 
 
 def dia_da_foto(nome):
-    """Data AAAA-MM-DD no nome do arquivo ('WhatsApp Image 2026-09-15 at ...', '20261020_085059', 'MVIMG_...')."""
-    m = re.search(r"(\d{4})-(\d{2})-(\d{2}) at ", nome) or re.search(r"(\d{4})(\d{2})(\d{2})_\d{6}", nome)
+    """Data AAAA-MM-DD do nome da foto ('2026-09-15_08-04-10', '2026-09-15_08-04-10_1')."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})_\d{2}-\d{2}-\d{2}", nome)
     if not m:
         raise ValueError(f"sem data no nome do arquivo: {nome}")
     return "-".join(m.groups())
 
 
 def origem_inpainting(stem):
-    """'gerada_<foto>_<baixa|meio>[_v<n>]' -> '<foto>'; None se não for imagem de inpainting."""
-    m = re.match(r"gerada_(.+)_(baixa|meio)(_v\d+)?$", stem)
+    """'<foto>_inpainting_<baixa|meio>[_v<n>]' -> '<foto>'; None se não for imagem de inpainting."""
+    m = re.match(r"(.+)_inpainting_(baixa|meio)(_v\d+)?$", stem)
     return m.group(1) if m else None
+
+
+def eh_sintetica(nome):
+    """Imagem gerada (inpainting ou editada por IA), com ou sem extensão."""
+    return nome.startswith("ia_") or "_inpainting_" in nome
 
 
 def escolher_divisao(caixas_por_grupo, alvo=(0.5, 0.2, 0.3)):
