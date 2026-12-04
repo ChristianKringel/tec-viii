@@ -3,21 +3,20 @@
 .venv-yolo/
 __pycache__/
 
-# gerados
-dataset_cls/
-dataset_cls.zip
-dataset_det.zip
-teste-remocao/
-cv_saida/
-classificacao/avaliacao/yolo26n-cls.pt
-# deteccao: dataset gerado (rode deteccao/preparar_dataset.py), pesos e runs grandes da YOLO e testes rapidos.
-# deteccao/resultados/ (metricas, tabelas, graficos e o modelo final) vai para o git.
-dataset_det/
-dataset_det_clahe/
+# saidas de treino da deteccao
 deteccao/runs/
 deteccao/runs_teste_rapido/
 deteccao/resultados_teste_rapido/
+
+# pesos pre-treinados
 deteccao/pesos_pre_treinados/
 /yolo26*.pt
-# material da aula e da UFPel (manuais, guias, slides, notebooks do professor): fica so na maquina, fora do git
-disciplina/
+classificacao/avaliacao/yolo26n-cls.pt
+
+# gerados pelos scripts
+dataset_cls/
+dataset_cls.zip
+dataset_det.zip
+dataset_det_clahe/
+cv_saida/
+teste-remocao/
