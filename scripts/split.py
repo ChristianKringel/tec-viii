@@ -87,8 +87,7 @@ for p, c in reais:
     shutil.copy2(p, os.path.join(out_dir, destino[p], c, os.path.basename(p)))
     rows.append((os.path.basename(p), c, destino[p], "real", ""))
 nomes_reais = {os.path.splitext(os.path.basename(p))[0] for p, _ in reais}
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # este script fica em scripts/
-arq_ia = os.path.join(RAIZ, "extras", "origem_ia.csv")
+arq_ia = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "extras", "origem_ia.csv")
 origem_ia = {}
 for r in (csv.DictReader(open(arq_ia)) if os.path.exists(arq_ia) else []):
     origem_ia.setdefault(r["imagem"], []).append(os.path.splitext(r["origem"])[0])

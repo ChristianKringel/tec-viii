@@ -5,7 +5,7 @@ import sys, os, glob, shutil, csv
 # Uso: python scripts/classify.py <labels_dir> <images_dir> <out_dir> [extras_dir]
 # extras_dir (opcional): imagens sem anotacao ja classificadas a mao, em extras_dir/<classe>/
 # (ex.: fotos editadas para remover carros, com prefixo "gerada_"). Sao copiadas como estao.
-# rotulos_corrigidos.csv (na raiz do repositorio): classe definida a mao para fotos cuja anotacao
+# <labels_dir>/rotulos_corrigidos.csv: classe definida a mao para fotos cuja anotacao
 # ficou incompleta; a contagem continua no CSV, mas a classe vem da correcao.
 BAIXA_MAX = 24   # <= 24 carros -> baixa-ocupacao
 MEIO_MAX = 35    # 25..35 -> meio-termo; >= 36 -> alta-ocupacao
@@ -20,8 +20,7 @@ labels_dir, images_dir, out_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 extras_dir = sys.argv[4] if len(sys.argv) > 4 else None
 names = open(glob.glob(os.path.join(labels_dir, "**", "obj.names"), recursive=True)[0]).read().split()
 carro = names.index("carro")
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # este script fica em scripts/
-arq_corr = os.path.join(RAIZ, "rotulos_corrigidos.csv")
+arq_corr = os.path.join(labels_dir, "rotulos_corrigidos.csv")
 corrigidas = {r["imagem"]: r for r in csv.DictReader(open(arq_corr))} if os.path.exists(arq_corr) else {}
 labels = {os.path.splitext(os.path.basename(p))[0]: p
           for p in glob.glob(os.path.join(labels_dir, "**", "*.txt"), recursive=True)}

@@ -1,9 +1,13 @@
+# ambientes
+.venv-lama/
+.venv-yolo/
+__pycache__/
+
+# gerados
 dataset_cls/
 dataset_cls.zip
-.venv-lama/
+dataset_det.zip
 teste-remocao/
-__pycache__/
-.venv-yolo/
 cv_saida/
 avaliacao/yolo26n-cls.pt
 # deteccao: dataset gerado (rode deteccao/preparar_dataset.py), pesos e runs grandes da YOLO e testes rapidos.

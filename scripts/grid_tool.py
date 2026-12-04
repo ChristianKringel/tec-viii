@@ -507,7 +507,7 @@ def main():
                          "Sem este argumento, abre um menu.")
     ap.add_argument("--dataset", default="dataset",
                     help="pasta com as imagens (padrao: dataset)")
-    ap.add_argument("--grid", default="grid.json", help="arquivo de saida/entrada")
+    ap.add_argument("--grid", default="dataset/grid.json", help="arquivo de saida/entrada")
     ap.add_argument("--review", action="store_true",
                     help="apenas visualiza um grid salvo, sem editar")
     ap.add_argument("--list", action="store_true",
