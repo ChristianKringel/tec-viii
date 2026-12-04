@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 CLASSES = ("alta-ocupacao", "baixa-ocupacao", "meio-termo")
 K = 5
 GAP = timedelta(seconds=20)
-RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # classificacao/experimentos/ -> raiz
 
 # Experimentos: dados extras no treino + hiperparametros (o resto e igual ao notebook)
 EXPS = {
@@ -47,7 +47,7 @@ def inventario(fora=()):
     # fora: fotos reais que nao entram na validacao cruzada (o teste final), nem as sinteticas feitas delas
     reais, ia, inp = [], [], []
     for c in CLASSES:
-        for p in sorted(glob.glob(os.path.join(RAIZ, "classification", c, "*"))):
+        for p in sorted(glob.glob(os.path.join(RAIZ, "classificacao", "imagens", c, "*"))):
             nome = os.path.basename(p)
             m = re.match(r"gerada_(WhatsApp.*)_(baixa|meio)\.jpg$", nome)
             if m:   # inpainting aprovado: gerada_<stem da origem>_<baixa|meio>.jpg
@@ -65,7 +65,7 @@ def inventario(fora=()):
             g += 1
         r["grupo"], ultimo = g, t
     # Variantes _v1/_v2 do inpainting (teste-remocao/v4), menos as reprovadas no controle visual
-    rejeitadas = set(l.strip() for l in open(os.path.join(RAIZ, "experimentos", "rejeitadas.txt")) if l.strip())
+    rejeitadas = set(l.strip() for l in open(os.path.join(RAIZ, "classificacao", "experimentos", "rejeitadas.txt")) if l.strip())
     for c in ("baixa-ocupacao", "meio-termo"):
         for p in sorted(glob.glob(os.path.join(RAIZ, "teste-remocao", "v4", c, "*_v[0-9].jpg"))):
             nome = os.path.basename(p)
@@ -75,7 +75,7 @@ def inventario(fora=()):
     # Liga cada inpainting a foto de origem; sem origem na validacao cruzada (teste final), fica de fora
     origem = {os.path.splitext(r["nome"])[0]: r["nome"] for r in reais}
     inp = [dict(r, origens=[origem[r["stem"]]]) for r in inp if r["stem"] in origem]
-    # IA: origens descobertas por experimentos/origem_ia.py; sem origem listada, entra em todo fold
+    # IA: origens descobertas por classificacao/experimentos/origem_ia.py; sem origem listada, entra em todo fold
     origem_ia = {}
     for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "extras", "origem_ia.csv"))):
         origem_ia.setdefault(r["imagem"], []).append(r["origem"])

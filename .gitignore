@@ -9,7 +9,7 @@ dataset_cls.zip
 dataset_det.zip
 teste-remocao/
 cv_saida/
-avaliacao/yolo26n-cls.pt
+classificacao/avaliacao/yolo26n-cls.pt
 # deteccao: dataset gerado (rode deteccao/preparar_dataset.py), pesos e runs grandes da YOLO e testes rapidos.
 # deteccao/resultados/ (metricas, tabelas, graficos e o modelo final) vai para o git.
 dataset_det/

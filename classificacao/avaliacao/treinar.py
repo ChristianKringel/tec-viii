@@ -2,10 +2,10 @@ import sys, os
 from ultralytics import YOLO
 
 # Treino oficial, com a mesma configuracao do notebooks/yolo_mnist.ipynb (baseline).
-# Uso: python avaliacao/treinar.py <dataset_cls> [saida]
-#   ex.: python avaliacao/treinar.py dataset_cls avaliacao/runs
+# Uso: python classificacao/avaliacao/treinar.py <dataset_cls> [saida]
+#   ex.: python classificacao/avaliacao/treinar.py classificacao/dataset_cls classificacao/avaliacao/runs
 dados = os.path.abspath(sys.argv[1])
-saida = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "avaliacao/runs")
+saida = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else "classificacao/avaliacao/runs")
 
 model = YOLO("yolo26n-cls.pt")    # pre-treinado no ImageNet
 model.train(

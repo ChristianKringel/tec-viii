@@ -17,7 +17,7 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, escolher_d
 #   contando caixas, e não imagens, porque as métricas da detecção são calculadas por caixa.
 # - val/ e test/ só com fotos reais. Sintéticas só no treino, e só se a foto de origem também estiver no treino
 #   (inpainting: origem no nome; IA: dados/extras/origem_ia.csv). As de IA sem origem conhecida (nenhuma foto real com
-#   250+ pontos SIFT em comum, ver experimentos/origem_ia.py) entram no treino, como na classificação.
+#   250+ pontos SIFT em comum, ver classificacao/experimentos/origem_ia.py) entram no treino, como na classificação.
 # - Fotos com anotação errada ficam de fora (EXCLUIDAS). Anotou no CVAT? Tire daqui.
 # - images/train_reais + data_reais.yaml: o mesmo treino sem as sintéticas (experimento "so_reais").
 # - --clahe: cria também <saida>_clahe, com a mesma divisão e CLAHE no canal L (clipLimit 2, blocos 8x8, como na

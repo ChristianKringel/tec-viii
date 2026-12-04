@@ -43,10 +43,10 @@ quando a foto de origem estava no teste do fold. Hiperparâmetros (`imgsz` 320/4
 Para reproduzir (precisa de `ultralytics` e `scikit-learn`; `origem_ia.py` precisa de `opencv`):
 
 ```bash
-python scripts/split.py classification dataset_cls 0.25 0.25 0
-python experimentos/cv.py prep cv_saida dataset_cls/split.csv
-python experimentos/cv.py train cv_saida real+ia+inp 0 0     # exp, fold, semente
-python experimentos/cv.py report cv_saida
+python scripts/split.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
+python classificacao/experimentos/cv.py prep cv_saida classificacao/dataset_cls/split.csv
+python classificacao/experimentos/cv.py train cv_saida real+ia+inp 0 0     # exp, fold, semente
+python classificacao/experimentos/cv.py report cv_saida
 ```
 
-O treino oficial e a avaliação no teste ficam em `avaliacao/` (`treinar.py` e `avaliar_teste.py`).
+O treino oficial e a avaliação no teste ficam em `classificacao/avaliacao/` (`treinar.py` e `avaliar_teste.py`).

@@ -14,8 +14,8 @@ from ultralytics import YOLO
 # - precisao, recall e F1 por classe, F1 macro, referencia "sempre a classe mais frequente";
 # - galeria de erros (ordenada pela confianca) e resumo.json com todos os numeros;
 # - acuracia tambem sem as fotos do teste que tem uma versao editada (IA) no treino (coluna obs do split.csv).
-# Uso: python avaliacao/avaliar_teste.py <dataset_cls> <pasta_do_treino>
-#   ex.: python avaliacao/avaliar_teste.py dataset_cls avaliacao/runs/treino
+# Uso: python classificacao/avaliacao/avaliar_teste.py <dataset_cls> <pasta_do_treino>
+#   ex.: python classificacao/avaliacao/avaliar_teste.py classificacao/dataset_cls classificacao/avaliacao/runs/treino
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
 dados, treino = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])

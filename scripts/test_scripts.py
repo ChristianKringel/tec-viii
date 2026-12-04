@@ -35,7 +35,7 @@ class Split(unittest.TestCase):
             cls = os.path.join(tmp, "cls")
             os.makedirs(os.path.join(cls, "meio-termo"))
             os.makedirs(os.path.join(cls, "baixa-ocupacao"))
-            shutil.copy2(os.path.join(RAIZ, "classification", "meio-termo", "WhatsApp Image 2026-09-15 at 08.06.39.jpeg"),
+            shutil.copy2(os.path.join(RAIZ, "classificacao", "imagens", "meio-termo", "WhatsApp Image 2026-09-15 at 08.06.39.jpeg"),
                          os.path.join(cls, "meio-termo"))
             shutil.copy2(os.path.join(RAIZ, "dados", "extras", "baixa-ocupacao", "gerada_image004.jpeg"),
                          os.path.join(cls, "baixa-ocupacao"))

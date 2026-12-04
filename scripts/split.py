@@ -11,8 +11,8 @@ from datetime import datetime, timedelta
 #   val/test, o split.csv registra isso na coluna "obs" para a avaliacao separar essas fotos.
 # - A divisao das sequencias e sorteada varias vezes e fica a mais proxima das proporcoes pedidas em
 #   cada classe. Toda classe tem ao menos 1 foto real no teste; com uma unica foto real, ela vai para o teste.
-# Uso: python scripts/split.py <classification_dir> <out_dir> [val] [test] [seed]
-#   ex.: python scripts/split.py classification dataset_cls 0.25 0.25 0
+# Uso: python scripts/split.py <pasta_das_imagens> <out_dir> [val] [test] [seed]
+#   ex.: python scripts/split.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 SPLITS = ("train", "val", "test")
 GAP = timedelta(seconds=20)
