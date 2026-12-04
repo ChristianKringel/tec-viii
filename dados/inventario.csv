@@ -1,0 +1,83 @@
+imagem,tipo,origem,anotada,igual_a,pastas
+20261020_085059.jpg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+20261020_085111.jpg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+MVIMG_20261020_093613.jpg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-07 at 14.17.04.jpeg,real,,sim,,dados/anotacoes/imagens | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-07 at 14.17.04 (2).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-07 at 14.17.04 (2)_meio.jpg,inpainting,WhatsApp Image 2026-09-07 at 14.17.04 (2),sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+gerada_image007.jpeg,ia,WhatsApp Image 2026-09-07 at 14.17.04 (2),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-07 at 15.13.08.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-07 at 15.13.08_baixa.jpg,inpainting,WhatsApp Image 2026-09-07 at 15.13.08,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-07 at 15.13.08_meio.jpg,inpainting,WhatsApp Image 2026-09-07 at 15.13.08,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-07 at 15.13.08 (1).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-07 at 15.13.08 (1)_meio.jpg,inpainting,WhatsApp Image 2026-09-07 at 15.13.08 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-09 at 23.46.09.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/test
+WhatsApp Image 2026-09-15 at 08.04.10.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.04.10_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.04.10,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.04.10_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.04.10,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.04.23.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.04.23 (1).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.04.23 (1)_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.04.23 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.04.23 (1)_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.04.23 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.04.23 (2).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.04.25.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.06.39.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/val
+gerada_WhatsApp Image 2026-09-15 at 08.06.39_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.06.39,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+gerada_image004.jpeg,ia,WhatsApp Image 2026-09-15 at 08.06.39,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.25.40.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.25.40_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.25.40,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.25.40 (1).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.25.40 (1)_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.25.40 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.25.41.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.25.41_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.25.41,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+gerada_image006.jpeg,ia,WhatsApp Image 2026-09-15 at 08.25.41 ; WhatsApp Image 2026-09-15 at 08.25.40 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.25.58.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.27.30.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/val
+gerada_WhatsApp Image 2026-09-15 at 08.27.30_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.27.30,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo
+WhatsApp Image 2026-09-15 at 08.27.31.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/val
+gerada_WhatsApp Image 2026-09-15 at 08.27.31_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.27.31,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+WhatsApp Image 2026-09-15 at 08.27.34.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/val
+gerada_WhatsApp Image 2026-09-15 at 08.27.34_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.27.34,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+gerada_image001.png,ia,WhatsApp Image 2026-09-15 at 08.27.34 ; WhatsApp Image 2026-09-15 at 08.28.34 (2),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.27.36.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/val
+gerada_WhatsApp Image 2026-09-15 at 08.27.36_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.27.36,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+WhatsApp Image 2026-09-15 at 08.28.27.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-15 at 08.28.27_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.27,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+gerada_WhatsApp Image 2026-09-15 at 08.28.27_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.27,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo
+WhatsApp Image 2026-09-15 at 08.28.27 (1).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-15 at 08.28.27 (1)_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.27 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+gerada_WhatsApp Image 2026-09-15 at 08.28.27 (1)_meio.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.27 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo
+WhatsApp Image 2026-09-15 at 08.28.28.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-15 at 08.28.28_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.28,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+WhatsApp Image 2026-09-15 at 08.28.33.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-15 at 08.28.33_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.33,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+WhatsApp Image 2026-09-15 at 08.28.34 (1).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-09 at 12.34.44 (3)_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.34 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_WhatsApp Image 2026-09-15 at 08.28.34 (1)_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.34 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+gerada_image003.png,ia,WhatsApp Image 2026-09-15 at 08.28.34 (1),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-09-15 at 08.28.34 (2).jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/test
+gerada_WhatsApp Image 2026-09-15 at 08.28.34 (2)_baixa.jpg,inpainting,WhatsApp Image 2026-09-15 at 08.28.34 (2),sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao
+WhatsApp Image 2026-09-15 at 08.33.12.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/meio-termo | deteccao/dataset_det/images/train
+WhatsApp Image 2026-10-08 at 18.38.27.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-10-08 at 18.38.33.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-10-09 at 13.28.51.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/val
+WhatsApp Image 2026-10-09 at 14.49.26.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/val
+WhatsApp Image 2026-10-14 at 15.15.08.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-10-14 at 18.30.58.jpeg,real,,sim,,dados/anotacoes/imagens | classificacao/imagens/alta-ocupacao | deteccao/dataset_det/images/train
+WhatsApp Image 2026-11-25 at 08.26.03.jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-26 at 11.19.52.jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.40.59.jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.40.59 (1).jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.40.59 (2).jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.50.27.jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.50.27 (1).jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.50.28.jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.50.28 (1).jpeg,real,,nao,,dados/a_anotar
+WhatsApp Image 2026-11-27 at 07.50.28 (2).jpeg,real,,nao,,dados/a_anotar
+gerada_image002.png,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_image009.png,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_image010.png,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_image011.png,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_image012.png,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+gerada_imagem008.jpeg,ia,desconhecida,sim,,dados/anotacoes/imagens | classificacao/imagens/baixa-ocupacao | deteccao/dataset_det/images/train
+image005.jpeg,ia,desconhecida,nao,,arquivados/descartadas

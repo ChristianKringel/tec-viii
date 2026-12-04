@@ -505,9 +505,9 @@ def main():
     ap.add_argument("--ref", default=None,
                     help="imagem de referencia: caminho, trecho do nome ou indice. "
                          "Sem este argumento, abre um menu.")
-    ap.add_argument("--dataset", default="dados/fotos",
+    ap.add_argument("--dataset", default="dados/anotacoes/imagens",
                     help="pasta com as imagens (padrao: dataset)")
-    ap.add_argument("--grid", default="dados/fotos/grid.json", help="arquivo de saida/entrada")
+    ap.add_argument("--grid", default="dados/grid.json", help="arquivo de saida/entrada")
     ap.add_argument("--review", action="store_true",
                     help="apenas visualiza um grid salvo, sem editar")
     ap.add_argument("--list", action="store_true",

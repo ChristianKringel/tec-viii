@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 #   grupo): fotos da mesma sequencia mostram os mesmos carros e nunca ficam em conjuntos diferentes.
 # - Cada foto real cai no teste exatamente uma vez. Val e teste so tem fotos reais.
 # - Imagens sinteticas (geradas por IA, ou por inpainting a partir de uma foto real) so entram no treino,
-#   e so quando a foto de origem esta no treino (origem das de IA: dados/extras/origem_ia.csv).
+#   e so quando a foto de origem esta no treino (origem das de IA: dados/origem_ia.csv).
 # - O experimento "ingenuo" reproduz o split.py antigo (sorteio imagem a imagem, sinteticas em todos os
 #   conjuntos), para medir quanto esse vazamento infla a nota.
 # Uso:
@@ -77,7 +77,7 @@ def inventario(fora=()):
     inp = [dict(r, origens=[origem[r["stem"]]]) for r in inp if r["stem"] in origem]
     # IA: origens descobertas por classificacao/experimentos/origem_ia.py; sem origem listada, entra em todo fold
     origem_ia = {}
-    for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "extras", "origem_ia.csv"))):
+    for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "origem_ia.csv"))):
         origem_ia.setdefault(r["imagem"], []).append(r["origem"])
     for r in ia:
         r["origens"] = origem_ia.get(r["nome"], [])

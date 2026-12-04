@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 #   mesmos carros e ficam sempre no mesmo conjunto (senao a nota de val/test sai inflada).
 # - val/ e test/ so tem fotos reais. Imagens sinteticas (prefixo "gerada_") so vao para o treino:
 #   as de inpainting ("gerada_<foto de origem>_<baixa|meio>[_v<n>]") so se a foto de origem estiver no treino;
-#   as geradas por IA sempre (decisao do grupo); quando a foto de origem (dados/extras/origem_ia.csv) ficou em
+#   as geradas por IA sempre (decisao do grupo); quando a foto de origem (dados/origem_ia.csv) ficou em
 #   val/test, o split.csv registra isso na coluna "obs" para a avaliacao separar essas fotos.
 # - A divisao das sequencias e sorteada varias vezes e fica a mais proxima das proporcoes pedidas em
 #   cada classe. Toda classe tem ao menos 1 foto real no teste; com uma unica foto real, ela vai para o teste.
@@ -87,7 +87,7 @@ for p, c in reais:
     shutil.copy2(p, os.path.join(out_dir, destino[p], c, os.path.basename(p)))
     rows.append((os.path.basename(p), c, destino[p], "real", ""))
 nomes_reais = {os.path.splitext(os.path.basename(p))[0] for p, _ in reais}
-arq_ia = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados", "extras", "origem_ia.csv")
+arq_ia = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dados", "origem_ia.csv")
 origem_ia = {}
 for r in (csv.DictReader(open(arq_ia)) if os.path.exists(arq_ia) else []):
     origem_ia.setdefault(r["imagem"], []).append(os.path.splitext(r["origem"])[0])
