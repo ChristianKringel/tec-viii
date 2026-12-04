@@ -5,11 +5,11 @@ import numpy as np
 # Descobre de qual foto real cada imagem gerada por IA (gerada_image*) foi editada: compara pontos SIFT
 # do fundo (predio, postes, guarda-corpo) e conta os que batem numa homografia (RANSAC). Com mais de
 # LIMIAR pontos, a foto e considerada origem; pode haver mais de uma (fotos quase iguais da mesma sequencia).
-# Saida: extras/origem_ia.csv (imagem, origem, pontos), usado pelo split.py e pelo experimentos/cv.py.
+# Saida: dados/extras/origem_ia.csv (imagem, origem, pontos), usado pelo split.py e pelo experimentos/cv.py.
 # Uso: python experimentos/origem_ia.py [classification_dir] [saida.csv]
 LIMIAR = 250
 src = sys.argv[1] if len(sys.argv) > 1 else "classification"
-saida = sys.argv[2] if len(sys.argv) > 2 else os.path.join("extras", "origem_ia.csv")
+saida = sys.argv[2] if len(sys.argv) > 2 else os.path.join("dados", "extras", "origem_ia.csv")
 
 sift = cv2.SIFT_create(3000)
 bf = cv2.BFMatcher()

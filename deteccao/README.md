@@ -1,6 +1,6 @@
 # Detecção de carros (entrega final)
 
-Esta pasta treina e avalia o detector de carros. O dataset sai de `annotations/`, a busca de hiperparâmetros roda com
+Esta pasta treina e avalia o detector de carros. O dataset sai de `dados/anotacoes/`, a busca de hiperparâmetros roda com
 várias sementes, e as escolhas usam só a validação; o teste é usado uma vez, no fim. Tudo que entra no relatório e na
 apresentação fica em `deteccao/resultados/`, que vai para o git.
 
@@ -98,7 +98,7 @@ for privado, o `git clone` pede um token do GitHub.
 
 ## Antes do treino: revisão das anotações (opcional)
 
-Nos previews (`preview/<foto>_bbox.jpg`) aparecem três problemas que vão pesar no resultado:
+Nos previews (`dados/previews/<foto>_bbox.jpg`) aparecem três problemas que vão pesar no resultado:
 
 - **Escopo:** só os carros dentro do pátio têm caixa. Carros na rua ao lado e carros passando pelo corredor ficaram sem
   caixa, então o modelo erra ao detectá-los (no teste) e aprende que eles são fundo (no treino).
@@ -109,8 +109,8 @@ Nos previews (`preview/<foto>_bbox.jpg`) aparecem três problemas que vão pesar
 Se o grupo decidir revisar, combine antes a regra (por exemplo: "todo carro estacionado dentro do pátio, com a caixa
 justa no carro") e aplique a mesma regra a **todas** as 37 fotos reais, não só às que parecerem erradas: corrigir só
 onde o modelo errou deixa o teste otimista. Depois exporte do CVAT, converta com `scripts/coco2yolo.py`, troque os
-`.txt` em `annotations/`, gere os previews de novo com
-`python scripts/draw_check.py annotations annotations/imagens preview`, tire de `EXCLUIDAS` (em
+`.txt` em `dados/anotacoes/`, gere os previews de novo com
+`python scripts/draw_check.py dados/anotacoes dados/anotacoes/imagens dados/previews`, tire de `EXCLUIDAS` (em
 `preparar_dataset.py`) as fotos que foram anotadas e rode os testes e o `preparar_dataset.py`. Tudo isso **antes** da
 busca: mudar os dados depois invalida a comparação. Se alguém mudar os rótulos com a busca já começada, o
 `treinar.py` para e avisa; para recomeçar, apague `deteccao/resultados/busca` e `deteccao/runs`. Se não houver tempo

@@ -19,8 +19,8 @@ class Classify(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         try:
             os.makedirs(os.path.join(tmp, "img"))
-            shutil.copy2(os.path.join(RAIZ, "annotations", "imagens", nome), os.path.join(tmp, "img"))
-            rodar(os.path.join("scripts", "classify.py"), "annotations", os.path.join(tmp, "img"), os.path.join(tmp, "out"))
+            shutil.copy2(os.path.join(RAIZ, "dados", "anotacoes", "imagens", nome), os.path.join(tmp, "img"))
+            rodar(os.path.join("scripts", "classify.py"), os.path.join("dados", "anotacoes"), os.path.join(tmp, "img"), os.path.join(tmp, "out"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "out", "meio-termo", nome)))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -28,7 +28,7 @@ class Classify(unittest.TestCase):
 
 class Split(unittest.TestCase):
     def test_marca_imagem_de_ia_com_origem_fora_do_treino(self):
-        # gerada_image004 saiu da 08.06.39 (extras/origem_ia.csv). Unica foto real da classe, ela vai para o teste,
+        # gerada_image004 saiu da 08.06.39 (dados/extras/origem_ia.csv). Unica foto real da classe, ela vai para o teste,
         # e o split.csv tem de registrar que a versao editada dela ficou no treino.
         tmp = tempfile.mkdtemp()
         try:
@@ -37,7 +37,7 @@ class Split(unittest.TestCase):
             os.makedirs(os.path.join(cls, "baixa-ocupacao"))
             shutil.copy2(os.path.join(RAIZ, "classification", "meio-termo", "WhatsApp Image 2026-09-15 at 08.06.39.jpeg"),
                          os.path.join(cls, "meio-termo"))
-            shutil.copy2(os.path.join(RAIZ, "extras", "baixa-ocupacao", "gerada_image004.jpeg"),
+            shutil.copy2(os.path.join(RAIZ, "dados", "extras", "baixa-ocupacao", "gerada_image004.jpeg"),
                          os.path.join(cls, "baixa-ocupacao"))
             rodar(os.path.join("scripts", "split.py"), cls, os.path.join(tmp, "out"), "0.25", "0.25", "0")
             linhas = {r["imagem"]: r for r in csv.DictReader(open(os.path.join(tmp, "out", "split.csv")))}

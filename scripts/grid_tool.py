@@ -10,7 +10,7 @@ manualmente uma unica vez sobre uma imagem de referencia. O resultado
 (alinhamento, recorte, anotacao).
 
 Uso:
-    python grid_tool.py                       # menu com as imagens de dataset/
+    python grid_tool.py                       # menu com as imagens de dados/fotos/
     python grid_tool.py --list                # so lista as imagens e sai
     python grid_tool.py --ref 15.13.08        # busca por parte do nome
     python grid_tool.py --ref 3               # busca pelo indice do menu
@@ -21,7 +21,7 @@ linha de comando. Por isso --ref aceita apenas um trecho do nome
 ("15.13.08", "(2)") ou o indice mostrado no menu. Se nada for encontrado, o
 programa lista as imagens disponiveis em vez de abortar. O caminho completo
 tambem funciona, desde que entre aspas:
-    python grid_tool.py --ref "dataset/WhatsApp Image 2026-09-07 at 15.13.08.jpeg"
+    python grid_tool.py --ref "dados/fotos/WhatsApp Image 2026-09-07 at 15.13.08.jpeg"
 
 Requisitos:
     pip install opencv-python numpy
@@ -92,7 +92,7 @@ def ler_imagem(caminho):
 
 
 def listar_imagens(dir_dataset):
-    """Retorna as imagens de dataset/ ordenadas por nome."""
+    """Retorna as imagens de dados/fotos/ ordenadas por nome."""
     d = Path(dir_dataset)
     if not d.is_dir():
         return []
@@ -152,7 +152,7 @@ def escolher_interativo(imagens, dir_dataset):
 def resolver_ref(ref, dir_dataset):
     """Resolve --ref de varias formas, com menu como ultimo recurso.
 
-    Ordem: caminho exato -> caminho dentro de dataset/ -> indice do menu ->
+    Ordem: caminho exato -> caminho dentro de dados/fotos/ -> indice do menu ->
     trecho do nome (case-insensitive) -> menu interativo.
     """
     imagens = listar_imagens(dir_dataset)
@@ -162,7 +162,7 @@ def resolver_ref(ref, dir_dataset):
         if not d.is_dir():
             sys.exit(
                 f"[erro] a pasta '{dir_dataset}/' nao existe.\n"
-                f"        Rode o script na raiz do projeto (ao lado de dataset/),\n"
+                f"        Rode o script na raiz do projeto (ao lado de dados/),\n"
                 f"        ou informe outra pasta com --dataset <caminho>.\n"
                 f"        Pasta atual: {Path.cwd()}"
             )
@@ -505,9 +505,9 @@ def main():
     ap.add_argument("--ref", default=None,
                     help="imagem de referencia: caminho, trecho do nome ou indice. "
                          "Sem este argumento, abre um menu.")
-    ap.add_argument("--dataset", default="dataset",
+    ap.add_argument("--dataset", default="dados/fotos",
                     help="pasta com as imagens (padrao: dataset)")
-    ap.add_argument("--grid", default="dataset/grid.json", help="arquivo de saida/entrada")
+    ap.add_argument("--grid", default="dados/fotos/grid.json", help="arquivo de saida/entrada")
     ap.add_argument("--review", action="store_true",
                     help="apenas visualiza um grid salvo, sem editar")
     ap.add_argument("--list", action="store_true",

@@ -16,7 +16,7 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, escolher_d
 #   O script testa todas as atribuições de dias e fica com a mais perto de 50/20/30 (padrão da disciplina)
 #   contando caixas, e não imagens, porque as métricas da detecção são calculadas por caixa.
 # - val/ e test/ só com fotos reais. Sintéticas só no treino, e só se a foto de origem também estiver no treino
-#   (inpainting: origem no nome; IA: extras/origem_ia.csv). As de IA sem origem conhecida (nenhuma foto real com
+#   (inpainting: origem no nome; IA: dados/extras/origem_ia.csv). As de IA sem origem conhecida (nenhuma foto real com
 #   250+ pontos SIFT em comum, ver experimentos/origem_ia.py) entram no treino, como na classificação.
 # - Fotos com anotação errada ficam de fora (EXCLUIDAS). Anotou no CVAT? Tire daqui.
 # - images/train_reais + data_reais.yaml: o mesmo treino sem as sintéticas (experimento "so_reais").
@@ -50,8 +50,8 @@ def aplicar_clahe(origem, destino):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Monta o dataset de detecção (YOLO) a partir de annotations/.")
-    ap.add_argument("--anotacoes", default=os.path.join(RAIZ, "annotations"))
+    ap = argparse.ArgumentParser(description="Monta o dataset de detecção (YOLO) a partir de dados/anotacoes/.")
+    ap.add_argument("--anotacoes", default=os.path.join(RAIZ, "dados", "anotacoes"))
     ap.add_argument("--saida", default=os.path.join(RAIZ, "dataset_det"))
     ap.add_argument("--clahe", action="store_true", help="cria também <saida>_clahe")
     a = ap.parse_args(argv)
@@ -61,7 +61,7 @@ def main(argv=None):
     imagens = {os.path.splitext(os.path.basename(p))[0]: p for p in glob.glob(os.path.join(a.anotacoes, "imagens", "*"))
                if p.lower().endswith((".jpg", ".jpeg", ".png"))}
     origem_ia = defaultdict(list)
-    for r in csv.DictReader(open(os.path.join(RAIZ, "extras", "origem_ia.csv"), encoding="utf-8")):
+    for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "extras", "origem_ia.csv"), encoding="utf-8")):
         origem_ia[os.path.splitext(r["imagem"])[0]].append(os.path.splitext(r["origem"])[0])
 
     # Rótulos limpos

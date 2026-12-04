@@ -4,7 +4,7 @@ Validação cruzada com 5 folds sobre as **27 fotos reais que não estão no tes
 definidas pelo `split.py`, ficam de fora para não participarem de nenhuma decisão). Fotos com menos de
 20 s de diferença formam um grupo e ficam sempre no mesmo conjunto. As imagens sintéticas entram **só
 no treino**, e só quando a foto de origem também está no treino: a origem do inpainting está no nome do
-arquivo, e a das imagens editadas por IA foi descoberta por `origem_ia.py` (`extras/origem_ia.csv`).
+arquivo, e a das imagens editadas por IA foi descoberta por `origem_ia.py` (`dados/extras/origem_ia.csv`).
 Cada configuração foi rodada com 3 sementes (CPU, ~2 min por treino).
 
 Configuração base = a do notebook: `yolo26n-cls.pt`, `imgsz=224`, `epochs=30`, `batch=8`, `fliplr=0.0`.
@@ -29,7 +29,7 @@ o treino oficial usa IA + inpainting (sem as variantes, que são quase cópias d
 
 Uma rodada anterior indicava 68,5% (só reais) → 82,9% (+ IA + inpainting). Ela tinha dois problemas,
 corrigidos aqui: a foto 08.33.12 estava rotulada como baixa por falta de caixas na anotação (corrigida
-para meio-termo em `annotations/rotulos_corrigidos.csv`), e as imagens de IA entravam em todos os folds, inclusive
+para meio-termo em `dados/anotacoes/rotulos_corrigidos.csv`), e as imagens de IA entravam em todos os folds, inclusive
 quando a foto de origem estava no teste do fold. Hiperparâmetros (`imgsz` 320/448, `fliplr=0.5`,
 `yolo26s-cls`) só foram testados nessa rodada anterior e não superaram a base; ficamos com o baseline.
 

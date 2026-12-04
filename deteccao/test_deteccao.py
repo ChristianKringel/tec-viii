@@ -10,7 +10,7 @@ import comum  # noqa: E402
 
 TEM_CV2 = importlib.util.find_spec("cv2") is not None
 TEM_YOLO = importlib.util.find_spec("ultralytics") is not None
-NOMES = ["carro", "suv_picape", "moto", "vaga_livre"]   # o annotations/obj.names
+NOMES = ["carro", "suv_picape", "moto", "vaga_livre"]   # o dados/anotacoes/obj.names
 
 
 class DiaDaFoto(unittest.TestCase):
@@ -311,7 +311,7 @@ class PrepararDataset(unittest.TestCase):
             m = re.match(r"gerada_(.+)_(baixa|meio)(_v\d+)?$", n)
             if m:
                 self.assertIn(m.group(1), reais, n)
-        for r in csv.DictReader(open(os.path.join(RAIZ, "extras", "origem_ia.csv"), encoding="utf-8")):
+        for r in csv.DictReader(open(os.path.join(RAIZ, "dados", "extras", "origem_ia.csv"), encoding="utf-8")):
             if os.path.splitext(r["imagem"])[0] in treino:
                 self.assertIn(os.path.splitext(r["origem"])[0], reais, r["imagem"])
 

@@ -174,7 +174,7 @@ oclusão, carros fora do pátio)? O que melhoraria: mais dias no treino, anotaç
 
 ## 8. Reprodutibilidade
 
-O dataset de detecção é gerado de forma determinística a partir de `annotations/` por `deteccao/preparar_dataset.py`.
+O dataset de detecção é gerado de forma determinística a partir de `dados/anotacoes/` por `deteccao/preparar_dataset.py`.
 A busca, o resumo e o teste são feitos por `treinar.py`, `resumir_busca.py` e `avaliar_teste.py`, com sementes fixas.
 As regras de divisão, limpeza e decisão são cobertas por testes automáticos (`python -m unittest discover -s
 deteccao`), que incluem um treino curto de ponta a ponta. Métricas, tabelas, gráficos e o modelo final ficam em
