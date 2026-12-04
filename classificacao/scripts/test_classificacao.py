@@ -14,13 +14,17 @@ def rodar(*args):
 
 class Classificar(unittest.TestCase):
     def test_aplica_a_correcao_de_rotulos_corrigidos_csv(self):
-        # 2026-09-15_08-33-12 tem 20 carros anotados (seria baixa-ocupacao), mas foi corrigida para meio-termo
+        # 2026-09-15_08-33-12 tem 20 carros anotados (seria baixa-ocupacao), mas foi corrigida para meio-termo.
+        # A anotacao dela esta incompleta, entao ela fica em dados/anotar/ (foto + rotulo parcial) ate ser arrumada.
         nome = "2026-09-15_08-33-12.jpg"
         tmp = tempfile.mkdtemp()
         try:
             os.makedirs(os.path.join(tmp, "img"))
-            shutil.copy2(os.path.join(RAIZ, "dados", "anotacoes", "imagens", nome), os.path.join(tmp, "img"))
-            rodar(os.path.join("classificacao", "scripts", "dataset", "1_classificar.py"), os.path.join("dados", "anotacoes"), os.path.join(tmp, "img"), os.path.join(tmp, "out"))
+            os.makedirs(os.path.join(tmp, "rot"))
+            shutil.copy2(os.path.join(RAIZ, "dados", "anotar", nome), os.path.join(tmp, "img"))
+            shutil.copy2(os.path.join(RAIZ, "dados", "anotar", nome[:-4] + ".txt"), os.path.join(tmp, "rot"))
+            shutil.copy2(os.path.join(RAIZ, "dados", "anotacoes", "obj.names"), os.path.join(tmp, "rot"))
+            rodar(os.path.join("classificacao", "scripts", "dataset", "1_classificar.py"), os.path.join(tmp, "rot"), os.path.join(tmp, "img"), os.path.join(tmp, "out"))
             self.assertTrue(os.path.exists(os.path.join(tmp, "out", "meio-termo", nome)))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

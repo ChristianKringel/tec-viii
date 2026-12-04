@@ -339,8 +339,11 @@ class PrepararDataset(unittest.TestCase):
             if os.path.splitext(r["imagem"])[0] in treino:
                 self.assertIn(os.path.splitext(r["origem"])[0], reais, r["imagem"])
 
-    def test_fotos_com_rotulo_ruim_ficam_de_fora(self):
-        self.assertNotIn("2026-09-15_08-33-12.jpg", self.todas())
+    def test_toda_foto_real_de_dados_anotacoes_entra_no_dataset(self):
+        # sem lista de exclusão no script: foto com anotação incompleta sai de dados/anotacoes (vai para dados/anotar)
+        pasta = os.path.join(RAIZ, "dados", "anotacoes", "imagens")
+        reais = sorted(n for n in os.listdir(pasta) if not comum.eh_sintetica(n))
+        self.assertEqual(sorted(n for n in self.todas() if not comum.eh_sintetica(n)), reais)
 
     def test_toda_imagem_tem_rotulo_so_com_a_classe_0(self):
         for c in ("train", "val", "test"):

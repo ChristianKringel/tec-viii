@@ -18,14 +18,11 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, eh_sinteti
 # - val/ e test/ só com fotos reais. Sintéticas só no treino, e só se a foto de origem também estiver no treino
 #   (inpainting: origem no nome; IA: dados/origem_ia.csv). As de IA sem origem conhecida (nenhuma foto real com
 #   250+ pontos SIFT em comum, ver classificacao/scripts/dataset/3_origem_ia.py) entram no treino, como na classificação.
-# - Fotos com anotação errada ficam de fora (EXCLUIDAS). Anotou no CVAT? Tire daqui.
+# - Usa todas as fotos de dados/anotacoes/. Foto com anotação incompleta fica em dados/anotar/ até ser arrumada.
 # - images/train_reais + data_reais.yaml: o mesmo treino sem as sintéticas (experimento "so_reais").
 # - --clahe: cria também <saida>_clahe, com a mesma divisão e CLAHE no canal L (clipLimit 2, blocos 8x8, como na
 #   aula de pré-processamento) em todas as imagens: pré-processamento vale para treino, validação e teste.
 # Uso: python deteccao/scripts/1_preparar_dataset.py [--saida deteccao/dataset_det] [--clahe]
-EXCLUIDAS = {
-    "2026-09-15_08-33-12": "anotação incompleta: ~10 carros sem caixa (ver rotulos_corrigidos.csv)",
-}
 ALVO = (0.5, 0.2, 0.3)
 YAML = """# Dataset de deteccao gerado por deteccao/scripts/1_preparar_dataset.py (nao editar a mao).
 # Sem a linha path: a YOLO usa a pasta deste arquivo como raiz, entao funciona em qualquer maquina.
@@ -74,15 +71,13 @@ def main(argv=None):
                 print(f"AVISO: {motivo} em {stem}: {linha}")
 
     # Divisão das fotos reais por dia; sintéticas seguem a origem
-    reais = sorted(s for s in imagens if not eh_sintetica(s) and s not in EXCLUIDAS)
+    reais = sorted(s for s in imagens if not eh_sintetica(s))
     caixas_dia = Counter()
     for s in reais:
         caixas_dia[dia_da_foto(s)] += len(rotulos[s])
     divisao = escolher_divisao(caixas_dia, ALVO)
     destino = {s: divisao[dia_da_foto(s)] for s in reais}
-    linhas = [(s, "real", dia_da_foto(s), "", "excluida", len(rotulos[s]), EXCLUIDAS[s]) for s in sorted(EXCLUIDAS)
-              if s in imagens]
-    linhas += [(s, "real", dia_da_foto(s), "", destino[s], len(rotulos[s]), "") for s in reais]
+    linhas = [(s, "real", dia_da_foto(s), "", destino[s], len(rotulos[s]), "") for s in reais]
     for s in sorted(imagens):
         if not eh_sintetica(s):
             continue
@@ -127,7 +122,7 @@ def main(argv=None):
                 or dias_por_conj["val"] & dias_por_conj["test"]), "um dia caiu em dois conjuntos"
     total = sum(len(rotulos[s]) for s in reais)
     print(f"\n{len(reais)} fotos reais de {len(caixas_dia)} dias, {total} carros; "
-          f"excluídas: {len(EXCLUIDAS)}; caixas descartadas: {dict(descartes)}")
+          f"caixas descartadas: {dict(descartes)}")
     print(f"\n{'dia':12s}{'conjunto':>10s}{'fotos':>7s}{'carros':>8s}")
     for d in sorted(caixas_dia):
         print(f"{d:12s}{divisao[d]:>10s}{sum(dia_da_foto(s) == d for s in reais):7d}{caixas_dia[d]:8d}")
