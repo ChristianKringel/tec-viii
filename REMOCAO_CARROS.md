@@ -44,14 +44,14 @@ Não commitar `.venv-lama/` nem `teste-remocao/` sem o usuário pedir.
 Testar primeiro com uma imagem e conferir o resultado:
 
 ```bash
-./.venv-lama/bin/python remove_cars.py annotations dataset teste-remocao "WhatsApp Image 2026-09-15 at 08.04.10.jpeg"
+./.venv-lama/bin/python scripts/remove_cars.py annotations dataset teste-remocao "WhatsApp Image 2026-09-15 at 08.04.10.jpeg"
 ```
 
 Se der certo, apagar `teste-remocao/` e rodar com as 10 fotos (escolhidas sem pares quase idênticos):
 
 ```bash
 rm -rf teste-remocao
-./.venv-lama/bin/python remove_cars.py annotations dataset teste-remocao \
+./.venv-lama/bin/python scripts/remove_cars.py annotations dataset teste-remocao \
   "WhatsApp Image 2026-09-15 at 08.28.27.jpeg" \
   "WhatsApp Image 2026-09-15 at 08.04.10.jpeg" \
   "WhatsApp Image 2026-09-07 at 15.13.08.jpeg" \

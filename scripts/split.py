@@ -11,8 +11,8 @@ from datetime import datetime, timedelta
 #   val/test, o split.csv registra isso na coluna "obs" para a avaliacao separar essas fotos.
 # - A divisao das sequencias e sorteada varias vezes e fica a mais proxima das proporcoes pedidas em
 #   cada classe. Toda classe tem ao menos 1 foto real no teste; com uma unica foto real, ela vai para o teste.
-# Uso: python split.py <classification_dir> <out_dir> [val] [test] [seed]
-#   ex.: python split.py classification dataset_cls 0.25 0.25 0
+# Uso: python scripts/split.py <classification_dir> <out_dir> [val] [test] [seed]
+#   ex.: python scripts/split.py classification dataset_cls 0.25 0.25 0
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 SPLITS = ("train", "val", "test")
 GAP = timedelta(seconds=20)
@@ -87,7 +87,8 @@ for p, c in reais:
     shutil.copy2(p, os.path.join(out_dir, destino[p], c, os.path.basename(p)))
     rows.append((os.path.basename(p), c, destino[p], "real", ""))
 nomes_reais = {os.path.splitext(os.path.basename(p))[0] for p, _ in reais}
-arq_ia = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extras", "origem_ia.csv")
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # este script fica em scripts/
+arq_ia = os.path.join(RAIZ, "extras", "origem_ia.csv")
 origem_ia = {}
 for r in (csv.DictReader(open(arq_ia)) if os.path.exists(arq_ia) else []):
     origem_ia.setdefault(r["imagem"], []).append(os.path.splitext(r["origem"])[0])
