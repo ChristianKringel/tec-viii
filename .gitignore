@@ -6,3 +6,12 @@ __pycache__/
 .venv-yolo/
 cv_saida/
 avaliacao/yolo26n-cls.pt
+# deteccao: dataset gerado (rode deteccao/preparar_dataset.py), pesos e runs grandes da YOLO e testes rapidos.
+# deteccao/resultados/ (metricas, tabelas, graficos e o modelo final) vai para o git.
+dataset_det/
+dataset_det_clahe/
+deteccao/runs/
+deteccao/runs_teste_rapido/
+deteccao/resultados_teste_rapido/
+deteccao/pesos_pre_treinados/
+/yolo26*.pt
