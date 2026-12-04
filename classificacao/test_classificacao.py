@@ -1,9 +1,9 @@
 import os, sys, csv, shutil, tempfile, subprocess, unittest
 
 # Testes dos scripts da classificacao. Rodar da raiz do repositorio:
-#   python -m unittest discover -s scripts -v
-# O commit que moveu os scripts para scripts/ fez classify.py e split.py procurarem rotulos_corrigidos.csv e
-# extras/origem_ia.csv dentro de scripts/, e os dois paravam de usar esses arquivos sem dar erro.
+#   python -m unittest discover -s classificacao -v
+# Uma mudanca de pasta ja fez classificar.py e dividir_dataset.py procurarem rotulos_corrigidos.csv e origem_ia.csv
+# no lugar errado, e os dois paravam de usar esses arquivos sem dar erro.
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 
@@ -14,7 +14,7 @@ def rodar(*args):
 
 class Classify(unittest.TestCase):
     def test_aplica_a_correcao_de_rotulos_corrigidos_csv(self):
-        # 08.33.12 tem 20 carros anotados (seria baixa-ocupacao), mas foi corrigida para meio-termo
+        # 2026-09-15_08-33-12 tem 20 carros anotados (seria baixa-ocupacao), mas foi corrigida para meio-termo
         nome = "2026-09-15_08-33-12.jpg"
         tmp = tempfile.mkdtemp()
         try:

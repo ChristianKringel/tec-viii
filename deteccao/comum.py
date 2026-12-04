@@ -3,7 +3,7 @@ import os, re, sys, csv, glob, hashlib, itertools, statistics
 # Funções usadas pelos scripts de detecção (preparar_dataset, treinar, resumir_busca, avaliar_teste).
 # Testes: deteccao/test_deteccao.py
 CLASSE = "carro"
-BAIXA_MAX, MEIO_MAX = 24, 35            # mesmos limites do scripts/classify.py
+BAIXA_MAX, MEIO_MAX = 24, 35            # mesmos limites do classificacao/classificar.py
 CONJUNTOS = ("train", "val", "test")
 MIN_PX = 4                              # caixa com lado menor que isso é clique acidental (a menor real tem 11 px)
 IOU_DUPLICADA = 0.9                     # duas caixas com IoU acima disso são o mesmo carro anotado duas vezes

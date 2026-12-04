@@ -4,6 +4,12 @@ Esta pasta treina e avalia o detector de carros. O dataset sai de `dados/anotaco
 várias sementes, e as escolhas usam só a validação; o teste é usado uma vez, no fim. Tudo que entra no relatório e na
 apresentação fica em `deteccao/resultados/`, que vai para o git.
 
+Esta pasta tem **dois pipelines**, e o grupo ainda vai escolher um ou juntar os dois. Este README descreve o primeiro
+(`preparar_dataset.py` em diante). O segundo é do Christian: `montar_dataset_deteccao.py` monta o dataset (carro e moto,
+divisão por sequências de 20 s) e `resultados.py` avalia o modelo; o treino dele (`treinar.py`) está no `master`. Os
+dois gravam em `deteccao/dataset_det/`. O que está lá hoje foi gerado pelo `montar_dataset_deteccao.py`, antes de
+apagarmos as fotos repetidas; rodar o `preparar_dataset.py` sem `--saida` apaga ele.
+
 | Arquivo | O que faz |
 |---|---|
 | `preparar_dataset.py` | monta `deteccao/dataset_det/` (formato YOLO) e, com `--clahe`, a cópia `deteccao/dataset_det_clahe/` |
@@ -12,18 +18,21 @@ apresentação fica em `deteccao/resultados/`, que vai para o git.
 | `avaliar_teste.py` | avalia o modelo oficial no teste, analisa a contagem e copia o modelo final |
 | `comum.py` | regras usadas pelos scripts (divisão, limpeza dos rótulos, regra de decisão da busca) |
 | `test_deteccao.py` | testes: `python -m unittest discover -s deteccao -v` |
+| `montar_dataset_deteccao.py` | pipeline do Christian: monta `deteccao/dataset_det/` com carro e moto |
+| `resultados.py` | pipeline do Christian: mostra precisão, recall e mAP do modelo treinado |
 
-## Decisões já tomadas
+## Decisões deste pipeline
 
 - **Uma classe, `carro`.** As 17 motos ficam de fora: as 10 reais estão todas numa mesma sequência de fotos, então não
   dá para treinar e avaliar essa classe.
-- **Duas fotos fora** por anotação errada: `08.04.24` (pátio cheio sem nenhuma caixa) e `08.33.12` (uns 10 carros sem
-  caixa). Nas anotações foram apagadas 14 caixas duplicadas e uma caixa de 1×2 px. O script também descarta sozinho
-  caixas duplicadas (IoU > 0,9) e minúsculas (lado < 4 px), caso alguém exporte de novo do CVAT.
+- **Uma foto fora** por anotação incompleta: `2026-09-15_08-33-12` (uns 10 carros sem caixa). A `2026-09-15_08-04-24`,
+  que tinha o rótulo vazio, foi apagada por ser cópia da `2026-09-15_08-04-25`. Nas anotações foram apagadas 14 caixas
+  duplicadas e uma caixa de 1×2 px. O script também descarta sozinho caixas duplicadas (IoU > 0,9) e minúsculas
+  (lado < 4 px), caso alguém exporte de novo do CVAT.
 - **Divisão por dia**, não pela regra dos 20 s da classificação: na detecção a unidade é o carro, e o mesmo carro na
   mesma vaga, fotografado minutos depois, cairia no treino e no teste. Proporções 50/20/30 contando carros (padrão da
   disciplina); o script testa todas as divisões dos 7 dias e fica com a mais próxima. Resultado: treino = 15/09
-  (21 fotos, 773 carros), validação = 09/09, 08/10 e 20/10 (7 fotos, 332), teste = 07/09, 09/10 e 14/10 (9 fotos, 454).
+  (20 fotos, 724 carros), validação = 08/10, 09/10 e 14/10 (6 fotos, 288), teste = 07/09, 09/09 e 20/10 (8 fotos, 417).
 - **Imagens sintéticas** (inpainting e editadas por IA) só no treino, e só quando a foto de origem também está no
   treino; 29 entram, 7 ficam de fora.
 - **Busca de hiperparâmetros:** a base é o treino do manual (`yolo26n`, 640 px, 100 épocas, paciência 20, batch 16).
@@ -39,7 +48,7 @@ apresentação fica em `deteccao/resultados/`, que vai para o git.
 Precisa de Python 3.9 ou mais novo e, de preferência, uma GPU NVIDIA. Os comandos rodam da raiz do repositório.
 
 ```
-git clone https://github.com/ChristianKringel/tec-viii.git      (ou git pull, se já tiver o repositório)
+git clone -b entrega-final https://github.com/ChristianKringel/tec-viii.git   (já tem o repositório? git checkout entrega-final e git pull)
 cd tec-viii
 python -m venv .venv-yolo
 .venv-yolo\Scripts\activate                                     (Linux/Mac: source .venv-yolo/bin/activate)
@@ -84,7 +93,7 @@ porque a sessão do Colab cai depois de algumas horas e leva junto o que estiver
 
 ```
 from google.colab import drive; drive.mount("/content/drive")
-!git clone https://github.com/ChristianKringel/tec-viii.git
+!git clone -b entrega-final https://github.com/ChristianKringel/tec-viii.git
 %cd tec-viii
 !pip install ultralytics
 !python deteccao/preparar_dataset.py --clahe
@@ -98,19 +107,20 @@ for privado, o `git clone` pede um token do GitHub.
 
 ## Antes do treino: revisão das anotações (opcional)
 
-Nos previews (`dados/previews/<foto>_bbox.jpg`) aparecem três problemas que vão pesar no resultado:
+Nos previews (`arquivados/preview/`, gerados quando as fotos ainda tinham o nome do WhatsApp) aparecem três problemas
+que vão pesar no resultado:
 
 - **Escopo:** só os carros dentro do pátio têm caixa. Carros na rua ao lado e carros passando pelo corredor ficaram sem
   caixa, então o modelo erra ao detectá-los (no teste) e aprende que eles são fundo (no treino).
 - **Caixas largas:** em algumas fotos, as caixas da fileira da frente estão maiores que os carros e se sobrepõem (por
-  exemplo, a metade direita de `2026-09-07 at 14.17.04 (2)`).
-- **Duas fotos excluídas** (`08.04.24` e `08.33.12`), que poderiam voltar se fossem anotadas.
+  exemplo, a metade direita de `2026-09-07_14-17-04_2`).
+- **Uma foto excluída** (`2026-09-15_08-33-12`), que pode voltar se for anotada de novo.
 
 Se o grupo decidir revisar, combine antes a regra (por exemplo: "todo carro estacionado dentro do pátio, com a caixa
-justa no carro") e aplique a mesma regra a **todas** as 37 fotos reais, não só às que parecerem erradas: corrigir só
-onde o modelo errou deixa o teste otimista. Depois exporte do CVAT, converta com `scripts/coco2yolo.py`, troque os
+justa no carro") e aplique a mesma regra a **todas** as fotos reais, não só às que parecerem erradas: corrigir só
+onde o modelo errou deixa o teste otimista. Depois exporte do CVAT, converta com `dados/coco_para_yolo.py`, troque os
 `.txt` em `dados/anotacoes/`, gere os previews de novo com
-`python scripts/draw_check.py dados/anotacoes dados/anotacoes/imagens dados/previews`, tire de `EXCLUIDAS` (em
+`python dados/desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews`, tire de `EXCLUIDAS` (em
 `preparar_dataset.py`) as fotos que foram anotadas e rode os testes e o `preparar_dataset.py`. Tudo isso **antes** da
 busca: mudar os dados depois invalida a comparação. Se alguém mudar os rótulos com a busca já começada, o
 `treinar.py` para e avisa; para recomeçar, apague `deteccao/resultados/busca` e `deteccao/runs`. Se não houver tempo

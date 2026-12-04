@@ -7,13 +7,15 @@ from datetime import datetime, timedelta
 # - Cada foto real cai no teste exatamente uma vez. Val e teste so tem fotos reais.
 # - Imagens sinteticas (geradas por IA, ou por inpainting a partir de uma foto real) so entram no treino,
 #   e so quando a foto de origem esta no treino (origem das de IA: dados/origem_ia.csv).
-# - O experimento "ingenuo" reproduz o split.py antigo (sorteio imagem a imagem, sinteticas em todos os
-#   conjuntos), para medir quanto esse vazamento infla a nota.
-# Uso:
-#   python cv.py prep <saida> [split.csv]             monta os folds de cada experimento; com o split.csv
-#                                                     do split.py, as fotos do teste final ficam de fora
-#   python cv.py train <saida> <exp> <fold> <seed>    treina e avalia um fold
-#   python cv.py report <saida>                       junta as previsoes e calcula as metricas
+# - O experimento "ingenuo" reproduz a versao antiga do dividir_dataset.py (sorteio imagem a imagem,
+#   sinteticas em todos os conjuntos), para medir quanto esse vazamento infla a nota.
+# Uso (da raiz do repositorio):
+#   python classificacao/experimentos/validacao_cruzada.py prep <saida> [split.csv]
+#       monta os folds de cada experimento; com o split.csv do dividir_dataset.py, as fotos do teste final ficam de fora
+#   python classificacao/experimentos/validacao_cruzada.py train <saida> <exp> <fold> <seed>
+#       treina e avalia um fold
+#   python classificacao/experimentos/validacao_cruzada.py report <saida>
+#       junta as previsoes e calcula as metricas
 CLASSES = ("alta-ocupacao", "baixa-ocupacao", "meio-termo")
 K = 5
 GAP = timedelta(seconds=20)
@@ -102,7 +104,7 @@ def folds(reais):
     return melhor[1]
 
 def folds_ingenuos(todas):
-    # Como o split.py antigo: sorteio estratificado imagem a imagem, sem olhar sequencia nem origem
+    # Como a versao antiga do dividir_dataset.py: sorteio estratificado imagem a imagem, sem olhar sequencia nem origem
     from sklearn.model_selection import StratifiedKFold
     skf = StratifiedKFold(n_splits=K, shuffle=True, random_state=0)
     y = [r["classe"] for r in todas]

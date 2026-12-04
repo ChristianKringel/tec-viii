@@ -1,17 +1,17 @@
 import sys, os, re, shutil, csv, random, argparse
 from datetime import datetime, timedelta
 
-# Monta o dataset de DETECCAO no formato da YOLO a partir de dados/anotacoes/ (rotulos .txt do coco2yolo.py
+# Monta o dataset de DETECCAO no formato da YOLO a partir de dados/anotacoes/ (rotulos .txt do coco_para_yolo.py
 # e imagens em dados/anotacoes/imagens/):
 #   <out>/images/{train,val,test}/...  <out>/labels/{train,val,test}/...  <out>/data.yaml  <out>/split.csv
 # - Remove caixas duplicadas (mesma linha repetida no .txt).
 # - Exclui imagens da lista EXCLUIR (rotulo vazio numa foto que tem carros = anotacao faltando).
 # - Remapeia as classes: so ficam as de --classes, renumeradas a partir de 0; caixas das outras saem.
-# - Mesmas regras do split.py: fotos reais separadas por sequencia (< 20 s de diferenca = mesmo grupo),
-#   val/ e test/ so com fotos reais, sinteticas ("gerada_") so no treino, e inpainting cuja foto de origem
+# - Mesmas regras do dividir_dataset.py: fotos reais separadas por sequencia (< 20 s de diferenca = mesmo grupo),
+#   val/ e test/ so com fotos reais, sinteticas ("ia_*" e "*_inpainting_*") so no treino, e inpainting cuja foto de origem
 #   ficou em val/test e descartado.
-# Uso: python scripts/make_det_dataset.py [--src dados/anotacoes] [--out deteccao/dataset_det] [--classes carro,moto]
-#                                 [--val 0.2] [--test 0.2] [--seed 0]
+# Uso: python deteccao/montar_dataset_deteccao.py [--src dados/anotacoes] [--out deteccao/dataset_det] [--classes carro,moto]
+#                                         [--val 0.2] [--test 0.2] [--seed 0]
 #   --classes carro,moto      -> 2 classes (padrao: as que tem exemplos)
 #   --classes carro           -> 1 classe; use --merge moto=carro para juntar moto em carro
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")

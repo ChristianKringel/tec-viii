@@ -80,7 +80,7 @@ class LimparRotulos(unittest.TestCase):
         self.assertEqual(ok, ["0 0.5 0.5 0.1 0.1"])
 
     def test_caixa_minuscula_sai(self):
-        ok, desc = self.limpar(["0 0.435937 0.540833 0.000625 0.001667",   # 1 x 2 px: o clique acidental do 08.27.30
+        ok, desc = self.limpar(["0 0.435937 0.540833 0.000625 0.001667",   # 1 x 2 px: o clique acidental do 2026-09-15_08-27-30
                                 "0 0.9 0.9 0.003125 0.004167",            # 5 x 5 px: carro bem pequeno, fica
                                 "0 0.5 0.5 0.1 0.1"])
         self.assertEqual(ok, ["0 0.9 0.9 0.003125 0.004167", "0 0.5 0.5 0.1 0.1"])
@@ -140,7 +140,7 @@ class EscolherConf(unittest.TestCase):
 
 
 class ClasseOcupacao(unittest.TestCase):
-    def test_limites_iguais_aos_do_classify(self):
+    def test_limites_iguais_aos_do_classificar(self):
         casos = {0: "baixa-ocupacao", 24: "baixa-ocupacao", 25: "meio-termo", 35: "meio-termo", 36: "alta-ocupacao"}
         for n, c in casos.items():
             self.assertEqual(comum.classe_ocupacao(n), c, n)
@@ -340,7 +340,7 @@ class PrepararDataset(unittest.TestCase):
                 self.assertEqual({l.split()[0] for l in linhas}, {"0"}, p)
 
     def test_motos_nao_viram_carro(self):
-        # 08.28.34 (2) tem 32 carros e 5 motos na anotação original
+        # 2026-09-15_08-28-34_2 tem 32 carros e 5 motos na anotação original
         nome = "2026-09-15_08-28-34_2.txt"
         achados = [os.path.join(self.saida, "labels", c, nome) for c in ("train", "val", "test")
                    if os.path.exists(os.path.join(self.saida, "labels", c, nome))]

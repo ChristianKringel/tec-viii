@@ -5,14 +5,14 @@ from datetime import datetime, timedelta
 #   <out_dir>/train/<classe>/..., <out_dir>/val/<classe>/..., <out_dir>/test/<classe>/...
 # - Fotos reais sao separadas por sequencia: fotos tiradas com menos de 20 s de diferenca mostram os
 #   mesmos carros e ficam sempre no mesmo conjunto (senao a nota de val/test sai inflada).
-# - val/ e test/ so tem fotos reais. Imagens sinteticas (prefixo "gerada_") so vao para o treino:
-#   as de inpainting ("gerada_<foto de origem>_<baixa|meio>[_v<n>]") so se a foto de origem estiver no treino;
+# - val/ e test/ so tem fotos reais. Imagens sinteticas ("ia_*" e "*_inpainting_*") so vao para o treino:
+#   as de inpainting ("<foto de origem>_inpainting_<baixa|meio>[_v<n>]") so se a foto de origem estiver no treino;
 #   as geradas por IA sempre (decisao do grupo); quando a foto de origem (dados/origem_ia.csv) ficou em
 #   val/test, o split.csv registra isso na coluna "obs" para a avaliacao separar essas fotos.
 # - A divisao das sequencias e sorteada varias vezes e fica a mais proxima das proporcoes pedidas em
 #   cada classe. Toda classe tem ao menos 1 foto real no teste; com uma unica foto real, ela vai para o teste.
-# Uso: python scripts/split.py <pasta_das_imagens> <out_dir> [val] [test] [seed]
-#   ex.: python scripts/split.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
+# Uso: python classificacao/dividir_dataset.py <pasta_das_imagens> <out_dir> [val] [test] [seed]
+#   ex.: python classificacao/dividir_dataset.py classificacao/imagens classificacao/dataset_cls 0.25 0.25 0
 EXTENSOES = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 SPLITS = ("train", "val", "test")
 GAP = timedelta(seconds=20)

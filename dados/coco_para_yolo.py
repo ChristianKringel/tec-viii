@@ -1,3 +1,7 @@
+# Converte o export do CVAT no formato COCO em rotulos YOLO: um .txt por imagem, com o nome que a imagem tem no
+# CVAT, e o obj.names com as classes na ordem dos ids do COCO. Retangulo girado vira a caixa reta que o envolve.
+# Uso: python dados/coco_para_yolo.py <export_coco.json> <pasta_saida>
+#   ex.: python dados/coco_para_yolo.py export.json dados/anotacoes   (sobrescreve os .txt e o obj.names)
 import json, sys, os, math
 from collections import defaultdict
 coco = json.load(open(sys.argv[1])); out = sys.argv[2]

@@ -9,12 +9,12 @@ from torchvision.models.detection import fasterrcnn_resnet50_fpn_v2, FasterRCNN_
 
 # Gera versoes com menos carros de fotos alta-ocupacao, apagando carros (pelas caixas das anotacoes
 # YOLO) e preenchendo o lugar com o LaMa (inpainting). Como sabemos quantos carros sobraram, a classe
-# nova e exata. Mesmos limites do classify.py.
+# nova e exata. Mesmos limites do classificar.py.
 # O SAM recorta o contorno de cada veiculo dentro da caixa: assim a mascara apaga o carro inteiro mais
 # a sombra dele, e protege so o formato real dos vizinhos (e nao o retangulo todo).
 # Um detector pronto (Faster R-CNN do COCO) acha veiculos sem anotacao (ex.: no corredor), que sao so
 # protegidos: nao entram nas labels nem na contagem.
-# Uso: python remove_cars.py <labels_dir> <images_dir> <out_dir> <imagem1> [imagem2 ...]
+# Uso: python classificacao/remover_carros.py <labels_dir> <images_dir> <out_dir> <imagem1> [imagem2 ...]
 # Pesos do SAM: variavel SAM_CKPT (padrao ~/.cache/sam/sam_vit_b_01ec64.pth)
 BAIXA_MAX = 24
 MEIO_MAX = 35
