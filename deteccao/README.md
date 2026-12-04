@@ -6,7 +6,7 @@ apresentação fica em `deteccao/resultados/`, que vai para o git.
 
 | Arquivo | O que faz |
 |---|---|
-| `preparar_dataset.py` | monta `dataset_det/` (formato YOLO) e, com `--clahe`, a cópia `dataset_det_clahe/` |
+| `preparar_dataset.py` | monta `deteccao/dataset_det/` (formato YOLO) e, com `--clahe`, a cópia `deteccao/dataset_det_clahe/` |
 | `treinar.py` | treina os experimentos da busca, cada um com 3 sementes |
 | `resumir_busca.py` | tabela e gráfico da busca; escolhe a combinação final e o modelo oficial |
 | `avaliar_teste.py` | avalia o modelo oficial no teste, analisa a contagem e copia o modelo final |
@@ -121,7 +121,7 @@ para revisar, os problemas entram como limitações no relatório; a galeria e o
 
 | Seção | Arquivo |
 |---|---|
-| Dataset e divisão | `dataset_det/split.csv` (gerado pelo `preparar_dataset.py`) e a tabela que ele imprime |
+| Dataset e divisão | `deteccao/dataset_det/split.csv` (gerado pelo `preparar_dataset.py`) e a tabela que ele imprime |
 | Busca de hiperparâmetros | `resultados/busca.md`, `resultados/busca.png`, `resultados/busca.csv` |
 | Curvas de treino | `resultados/busca/<experimento>_s<semente>/results.png` |
 | Resultado no teste | `resultados/teste/teste.md`, `resultados/teste/graficos_best/` (matriz de confusão, curva PR) |

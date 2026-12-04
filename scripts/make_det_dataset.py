@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 # - Mesmas regras do split.py: fotos reais separadas por sequencia (< 20 s de diferenca = mesmo grupo),
 #   val/ e test/ so com fotos reais, sinteticas ("gerada_") so no treino, e inpainting cuja foto de origem
 #   ficou em val/test e descartado.
-# Uso: python scripts/make_det_dataset.py [--src dados/anotacoes] [--out dataset_det] [--classes carro,moto]
+# Uso: python scripts/make_det_dataset.py [--src dados/anotacoes] [--out deteccao/dataset_det] [--classes carro,moto]
 #                                 [--val 0.2] [--test 0.2] [--seed 0]
 #   --classes carro,moto      -> 2 classes (padrao: as que tem exemplos)
 #   --classes carro           -> 1 classe; use --merge moto=carro para juntar moto em carro
@@ -24,7 +24,7 @@ EXCLUIR = {
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--src", default="dados/anotacoes")
-ap.add_argument("--out", default="dataset_det")
+ap.add_argument("--out", default="deteccao/dataset_det")
 ap.add_argument("--classes", default="carro,moto")
 ap.add_argument("--merge", default="", help="ex.: moto=carro,suv_picape=carro")
 ap.add_argument("--val", type=float, default=0.2)

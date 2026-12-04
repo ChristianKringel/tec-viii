@@ -20,7 +20,7 @@ from comum import (casar, escolher_conf, classe_ocupacao, xyxy, f1, epoca_best, 
 #   amarelo. erros/: recortes dos falsos positivos mais confiantes (erros_alta_confianca.csv) e dos maiores carros
 #   perdidos (perdidos.csv), para a análise dos erros.
 # E copia o best.pt oficial para <resultados>/modelo_final/, com o limiar de contagem em info.json.
-# Uso: python deteccao/avaliar_teste.py [--dados dataset_det] [--resultados ...] [--runs ...] [--device 0]
+# Uso: python deteccao/avaliar_teste.py [--dados deteccao/dataset_det] [--resultados ...] [--runs ...] [--device 0]
 LIMIARES = [round(0.05 * i, 2) for i in range(1, 19)]   # 0,05 a 0,90
 CONF_MIN = 0.01                                        # previsões abaixo disso nem entram na busca do limiar
 IOU_ACERTO = 0.5
@@ -118,7 +118,7 @@ def recortar(origem, destino, c, cor):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Avalia o modelo oficial no teste (uma vez, no fim).")
-    ap.add_argument("--dados", default=os.path.join(RAIZ, "dataset_det"), help="saída do preparar_dataset.py")
+    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do preparar_dataset.py")
     ap.add_argument("--resultados", help="padrão: deteccao/resultados")
     ap.add_argument("--runs", help="padrão: deteccao/runs")
     ap.add_argument("--device", help="ex.: 0 (primeira GPU) ou cpu; padrão: a YOLO escolhe")

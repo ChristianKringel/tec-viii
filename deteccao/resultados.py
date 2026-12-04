@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 def main():
     modelo = YOLO("resultados/treino1/weights/best.pt")
-    metricas = modelo.val(data="dataset_det/data.yaml")
+    metricas = modelo.val(data="deteccao/dataset_det/data.yaml")
     print(f"precisão média : {metricas.box.mp:.3f}")
     print(f"recall médio : {metricas.box.mr:.3f}")
     print(f"mAP50 : {metricas.box.map50:.3f}")

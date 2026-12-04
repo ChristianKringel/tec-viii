@@ -48,7 +48,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Treina os experimentos da busca de hiperparâmetros (detecção).")
     ap.add_argument("--exp", nargs="+", default=list(EXPERIMENTOS), choices=list(EXPERIMENTOS) + ["final"])
     ap.add_argument("--seeds", nargs="+", type=int, default=list(SEEDS))
-    ap.add_argument("--dados", default=os.path.join(RAIZ, "dataset_det"), help="saída do preparar_dataset.py")
+    ap.add_argument("--dados", default=os.path.join(RAIZ, "deteccao", "dataset_det"), help="saída do preparar_dataset.py")
     ap.add_argument("--resultados", help="padrão: deteccao/resultados")
     ap.add_argument("--runs", help="padrão: deteccao/runs")
     ap.add_argument("--device", help="ex.: 0 (primeira GPU) ou cpu; padrão: a YOLO escolhe")

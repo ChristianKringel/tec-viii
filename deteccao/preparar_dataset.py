@@ -22,7 +22,7 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, escolher_d
 # - images/train_reais + data_reais.yaml: o mesmo treino sem as sintéticas (experimento "so_reais").
 # - --clahe: cria também <saida>_clahe, com a mesma divisão e CLAHE no canal L (clipLimit 2, blocos 8x8, como na
 #   aula de pré-processamento) em todas as imagens: pré-processamento vale para treino, validação e teste.
-# Uso: python deteccao/preparar_dataset.py [--saida dataset_det] [--clahe]
+# Uso: python deteccao/preparar_dataset.py [--saida deteccao/dataset_det] [--clahe]
 EXCLUIDAS = {
     "WhatsApp Image 2026-09-15 at 08.04.24": "rótulo vazio: pátio cheio sem nenhuma caixa (já tinha sido "
                                              "descartada como repetida na entrega do dataset)",
@@ -52,7 +52,7 @@ def aplicar_clahe(origem, destino):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Monta o dataset de detecção (YOLO) a partir de dados/anotacoes/.")
     ap.add_argument("--anotacoes", default=os.path.join(RAIZ, "dados", "anotacoes"))
-    ap.add_argument("--saida", default=os.path.join(RAIZ, "dataset_det"))
+    ap.add_argument("--saida", default=os.path.join(RAIZ, "deteccao", "dataset_det"))
     ap.add_argument("--clahe", action="store_true", help="cria também <saida>_clahe")
     a = ap.parse_args(argv)
     saida_utf8()
