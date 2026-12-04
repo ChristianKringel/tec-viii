@@ -21,8 +21,8 @@ Christian: carro e moto, divisão por sequências de 20 s) está guardado, como 
 
 - **Uma classe, `carro`.** As 17 motos ficam de fora: as 10 reais estão todas numa mesma sequência de fotos, então não
   dá para treinar e avaliar essa classe.
-- **Todas as fotos de `dados/anotacoes/` entram.** A `2026-09-15_08-33-12` tem uns 10 carros sem caixa, então ficou em
-  `dados/anotar/` (com o rótulo parcial) até ser anotada de novo. A `2026-09-15_08-04-24`,
+- **Todas as fotos de `dados/anotacoes/` entram.** A `2026-09-15_08-33-12`, com uns 10 carros sem caixa, foi
+  descartada. A `2026-09-15_08-04-24`,
   que tinha o rótulo vazio, foi apagada por ser cópia da `2026-09-15_08-04-25`. Nas anotações foram apagadas 14 caixas
   duplicadas e uma caixa de 1×2 px. O script também descarta sozinho caixas duplicadas (IoU > 0,9) e minúsculas
   (lado < 4 px), caso alguém exporte de novo do CVAT.
@@ -106,14 +106,13 @@ for privado, o `git clone` pede um token do GitHub.
 
 ## Antes do treino: revisão das anotações (opcional)
 
-Nos previews (`arquivados/preview/`, gerados quando as fotos ainda tinham o nome do WhatsApp) aparecem três problemas
+Nos previews (`arquivados/preview/`, gerados quando as fotos ainda tinham o nome do WhatsApp) aparecem dois problemas
 que vão pesar no resultado:
 
 - **Escopo:** só os carros dentro do pátio têm caixa. Carros na rua ao lado e carros passando pelo corredor ficaram sem
   caixa, então o modelo erra ao detectá-los (no teste) e aprende que eles são fundo (no treino).
 - **Caixas largas:** em algumas fotos, as caixas da fileira da frente estão maiores que os carros e se sobrepõem (por
   exemplo, a metade direita de `2026-09-07_14-17-04_2`).
-- **Uma foto fora do dataset** (`2026-09-15_08-33-12`, em `dados/anotar/`), que pode voltar se for anotada de novo.
 
 Se o grupo decidir revisar, combine antes a regra (por exemplo: "todo carro estacionado dentro do pátio, com a caixa
 justa no carro") e aplique a mesma regra a **todas** as fotos reais, não só às que parecerem erradas: corrigir só
