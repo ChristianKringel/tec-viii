@@ -354,12 +354,12 @@ class PrepararDataset(unittest.TestCase):
                 self.assertEqual({l.split()[0] for l in linhas}, {"0"}, p)
 
     def test_motos_nao_viram_carro(self):
-        # 2026-09-15_08-28-34_2 tem 32 carros e 5 motos na anotação original
+        # 2026-09-15_08-28-34_2 tem 35 carros e 5 motos na anotação (32 originais + 3 da revisão de 07/12)
         nome = "2026-09-15_08-28-34_2.txt"
         achados = [os.path.join(self.saida, "labels", c, nome) for c in ("train", "val", "test")
                    if os.path.exists(os.path.join(self.saida, "labels", c, nome))]
         self.assertEqual(len(achados), 1)
-        self.assertEqual(len([l for l in open(achados[0]).read().splitlines() if l.strip()]), 32)
+        self.assertEqual(len([l for l in open(achados[0]).read().splitlines() if l.strip()]), 35)
 
     def test_treino_so_reais_e_o_treino_sem_sinteticas(self):
         self.assertEqual(self.pasta("train_reais"), [n for n in self.pasta("train") if not comum.eh_sintetica(n)])
