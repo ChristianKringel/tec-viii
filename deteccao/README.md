@@ -19,24 +19,31 @@ Christian: carro e moto, divisão por sequências de 20 s) está guardado, como 
 
 ## Decisões deste pipeline
 
-- **Uma classe, `carro`.** As 17 motos ficam de fora: as 10 reais estão todas numa mesma sequência de fotos, então não
-  dá para treinar e avaliar essa classe.
+- **Uma classe, `carro`.** As 30 motos (classe `moto` no CVAT) ficam de fora: são poucas e de só dois dias (09/09 e
+  15/09), então não dá para treinar e avaliar essa classe.
 - **Todas as fotos de `dados/anotacoes/` entram.** A `2026-09-15_08-33-12`, com uns 10 carros sem caixa, foi
   descartada. A `2026-09-15_08-04-24`,
   que tinha o rótulo vazio, foi apagada por ser cópia da `2026-09-15_08-04-25`. Nas anotações foram apagadas 14 caixas
   duplicadas e uma caixa de 1×2 px. O script também descarta sozinho caixas duplicadas (IoU > 0,9) e minúsculas
-  (lado < 4 px), caso alguém exporte de novo do CVAT.
+  (lado < 4 px), caso alguém exporte de novo do CVAT. As anotações passaram por uma revisão em 07/12 (ver
+  "Revisão das anotações" abaixo).
 - **Divisão por dia**, não pela regra dos 20 s da classificação: na detecção a unidade é o carro, e o mesmo carro na
   mesma vaga, fotografado minutos depois, cairia no treino e no teste. Proporções 50/20/30 contando carros (padrão da
-  disciplina); o script testa todas as divisões dos 7 dias e fica com a mais próxima. Resultado: treino = 15/09
-  (20 fotos, 724 carros), validação = 08/10, 09/10 e 14/10 (6 fotos, 288), teste = 07/09, 09/09 e 20/10 (8 fotos, 417).
+  disciplina); o script testa todas as divisões dos 10 dias e fica com a mais próxima. Resultado, com as anotações
+  revisadas: treino = 09/09 e 15/09 (21 fotos, 812 carros), validação = 09/10, 20/10 e 27/11 (13 fotos, 326),
+  teste = 07/09, 08/10, 14/10, 25/11 e 26/11 (10 fotos, 486).
 - **Imagens sintéticas** (inpainting e editadas por IA) só no treino, e só quando a foto de origem também está no
   treino; 29 entram, 7 ficam de fora.
-- **Busca de hiperparâmetros:** a base é o treino do manual (`yolo26n`, 640 px, 100 épocas, paciência 20, batch 16).
+- **Busca de hiperparâmetros:** a base é o treino do manual (`yolo26n`, 640 px, 100 épocas, paciência 20, batch 16),
+  com o otimizador fixo em SGD com `lr0=0.01`. Com `optimizer=auto`, a YOLO escolhia AdamW com lr 0,002, e na primeira
+  busca dois treinos divergiram (`modelo_s_s1` e `so_reais_s1`: perda NaN e best.pt na época 1).
   Cada experimento muda uma coisa: tamanho da imagem (960, 1280), modelo maior (`yolo26s`), rotação de 5°, sem mosaico,
   CLAHE e sem as sintéticas. Cada um roda com as sementes 0, 1 e 2. Uma mudança só conta se superar a base por mais
   que o maior desvio-padrão entre as sementes dos dois. As mudanças vencedoras (a melhor de cada dimensão) são treinadas
   juntas no experimento `final`.
+- **Treino que falhou** (best.pt na 1ª época, métrica NaN ou perda de validação NaN no fim; `comum.treino_falhou`)
+  aparece na tabela da busca, mas fica fora da média, da decisão e da escolha do oficial: ele não mede a configuração.
+  Perda NaN numa época do meio, com o treino se recuperando depois, só gera um aviso.
 - **Modelo oficial:** o experimento com o maior mAP50-95 médio na validação e, dentro dele, a semente com a maior nota.
   Para contar carros, o limiar de confiança também é escolhido na validação.
 
@@ -104,26 +111,43 @@ from google.colab import drive; drive.mount("/content/drive")
 Se a sessão cair, abra outra e rode as mesmas células: os treinos já gravados no Drive são pulados. Se o repositório
 for privado, o `git clone` pede um token do GitHub.
 
-## Antes do treino: revisão das anotações (opcional)
+## Revisão das anotações
 
-Nos previews (`arquivados/preview/`, gerados quando as fotos ainda tinham o nome do WhatsApp) aparecem dois problemas
-que vão pesar no resultado:
+**Regra do grupo:** conta todo carro **estacionado** no pátio, incluindo a borda direita, perto do muro grafitado e do
+contêiner azul. Não contam os carros na rua nem os que estão circulando pelo pátio. Motos são da classe `moto`.
 
-- **Escopo:** só os carros dentro do pátio têm caixa. Carros na rua ao lado e carros passando pelo corredor ficaram sem
-  caixa, então o modelo erra ao detectá-los (no teste) e aprende que eles são fundo (no treino).
-- **Caixas largas:** em algumas fotos, as caixas da fileira da frente estão maiores que os carros e se sobrepõem (por
-  exemplo, a metade direita de `2026-09-07_14-17-04_2`).
+**Revisão de 07/12.** O modelo da primeira busca rodou em todas as fotos e as discordâncias com a anotação foram
+conferidas uma a uma na imagem. Mudou o seguinte em `dados/anotacoes/`:
 
-Se o grupo decidir revisar, combine antes a regra (por exemplo: "todo carro estacionado dentro do pátio, com a caixa
-justa no carro") e aplique a mesma regra a **todas** as fotos reais, não só às que parecerem erradas: corrigir só
-onde o modelo errou deixa o teste otimista. Depois exporte do CVAT, converta com `dados/scripts/1_coco_para_yolo.py`,
-troque os `.txt` em `dados/anotacoes/`, gere os previews de novo com
-`python dados/scripts/2_desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews`, devolva para
-`dados/anotacoes/` as fotos de `dados/anotar/` que foram anotadas e rode os testes e o `1_preparar_dataset.py`. Tudo
-isso **antes** da busca: mudar os dados depois invalida a comparação. Se alguém mudar os rótulos com a busca já
-começada, o `2_treinar.py` para e avisa; para recomeçar, apague `deteccao/resultados/busca` e `deteccao/runs`. Se não
-houver tempo para revisar, os problemas entram como limitações no relatório; a galeria e os recortes de erros do
-`4_avaliar_teste.py` mostram o efeito deles.
+- **13 motos estavam como `carro`** e passaram para `moto`: 8 em `2026-09-09_23-46-09` e 5 em
+  `2026-09-15_08-04-10`.
+- **48 carros estacionados sem caixa** ganharam caixa em 19 fotos reais. A maioria fica na borda direita (fotos de
+  15/09, 25/11 e 26/11); dois ficam atrás da árvore em frente ao prédio (`2026-09-07_14-17-04_2` e
+  `2026-10-20_09-36-13`). A caixa é a prevista pelo modelo, conferida na imagem.
+- **5 carros em imagens de inpainting** que não foram apagados, mas tinham perdido a caixa, ganharam caixa
+  (`2026-09-07_15-13-08_inpainting_meio` e `2026-09-15_08-06-39_inpainting_baixa`).
+
+As correções foram feitas direto nos `.txt`, **não no CVAT**: repita-as lá antes de exportar de novo, senão a exportação
+desfaz a revisão. Os resultados em `deteccao/resultados/` são da busca feita **antes** da revisão; com os rótulos novos,
+apague `deteccao/resultados/busca` e `deteccao/runs` e rode a busca de novo (o `2_treinar.py` para e avisa se encontrar
+treinos feitos com rótulos antigos).
+
+**Ainda falta, à mão no CVAT:**
+
+- **Caixas largas:** as caixas da fileira da frente na metade direita de `2026-09-07_14-17-04_2` são maiores que os
+  carros e se sobrepõem; o modelo prevê a caixa justa, que não chega a IoU 0,5, e o mesmo carro conta como falso positivo
+  e como perdido.
+- **Borda direita:** o modelo antigo aprendeu a ignorar essa área, então pode ter deixado passar carros que a revisão
+  não pegou (por exemplo, o carro escuro ao lado do vermelho, à direita, em `2026-09-15_08-04-25`). Vale uma passada
+  manual na borda direita das fotos de 15/09, 25/11 e 26/11.
+- **Casos duvidosos que ficaram sem caixa:** o carro preto perto da entrada em `2026-10-08_18-38-27` (estacionado ou
+  manobrando?) e os carros cortados na borda direita de `2026-09-15_08-25-40` e `2026-11-26_11-19-52`.
+
+Aplique a regra a **todas** as fotos reais, não só às que parecerem erradas, e faça tudo **antes** da busca: mudar os
+dados depois invalida a comparação. Depois de corrigir no CVAT, exporte, converta com `dados/scripts/1_coco_para_yolo.py`,
+troque os `.txt` em `dados/anotacoes/`, gere os previews com
+`python dados/scripts/2_desenhar_caixas.py dados/anotacoes dados/anotacoes/imagens previews` e rode os testes e o
+`1_preparar_dataset.py`.
 
 ## Onde está cada coisa para o relatório
 
