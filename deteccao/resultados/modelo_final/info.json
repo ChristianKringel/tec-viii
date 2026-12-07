@@ -1,0 +1,18 @@
+{
+  "exp": "img1280",
+  "seed": 0,
+  "pasta": "img1280_s0",
+  "mAP50_95_val": 0.8584208613817437,
+  "mAP50_95_val_media": 0.8509795377812303,
+  "mAP50_95_val_desvio": 0.006517826723817514,
+  "sementes": [
+    0,
+    1,
+    2
+  ],
+  "imgsz": 1280,
+  "conf_contagem": 0.2,
+  "classe": "carro",
+  "preproc": "nenhum",
+  "uso": "YOLO('best.pt').predict(foto, imgsz=imgsz, conf=conf_contagem); carros = len(r.boxes)"
+}

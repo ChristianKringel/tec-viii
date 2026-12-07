@@ -1,0 +1,66 @@
+{
+  "oficial": {
+    "exp": "img1280",
+    "seed": 0,
+    "pasta": "img1280_s0",
+    "mAP50_95_val": 0.8584208613817437,
+    "mAP50_95_val_media": 0.8509795377812303,
+    "mAP50_95_val_desvio": 0.006517826723817514,
+    "sementes": [
+      0,
+      1,
+      2
+    ]
+  },
+  "treino": {
+    "model": "yolo26n.pt",
+    "imgsz": 1280,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 8
+  },
+  "dados": {
+    "preproc": "nenhum",
+    "dados": "todas"
+  },
+  "epoca_best": 82,
+  "epocas": 100,
+  "pesos": {
+    "best": {
+      "epoca": 82,
+      "mAP50_95_val": 0.85904,
+      "P": 0.9589928500652457,
+      "R": 0.9315184779010117,
+      "F1": 0.9450560245748236,
+      "mAP50": 0.9768334451950068,
+      "mAP50_95": 0.7848917053994001
+    },
+    "last": {
+      "epoca": 100,
+      "mAP50_95_val": 0.84823,
+      "P": 0.9716074567592918,
+      "R": 0.9326351144106345,
+      "F1": 0.9517224804402993,
+      "mAP50": 0.9771750692237575,
+      "mAP50_95": 0.7791491852543586
+    }
+  },
+  "contagem": {
+    "conf": 0.2,
+    "mae_val": 1.3333333333333333,
+    "mae_teste": 3.3,
+    "erro_medio_teste": 1.9,
+    "acuracia_ocupacao_teste": 1,
+    "referencia_carros_por_foto": 28.5,
+    "mae_referencia": 19.2,
+    "acuracia_ocupacao_referencia": 0,
+    "imagens_teste": 10,
+    "carros_reais_teste": 477,
+    "carros_previstos_teste": 496,
+    "acertos_teste": 459,
+    "falsos_positivos_teste": 37,
+    "perdidos_teste": 18,
+    "precisao_no_limiar": 0.9254032258064516,
+    "recall_no_limiar": 0.9622641509433962
+  }
+}
