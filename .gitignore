@@ -20,3 +20,5 @@ dataset_det.zip
 dataset_det_clahe/
 cv_saida/
 teste-remocao/
+deteccao/dataset_det/
+previews/
