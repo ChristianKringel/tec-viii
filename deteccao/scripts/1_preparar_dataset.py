@@ -9,8 +9,9 @@ from comum import (CLASSE, CONJUNTOS, dia_da_foto, origem_inpainting, eh_sinteti
                    limpar_rotulos, saida_utf8)
 
 # Monta o dataset de detecção no formato da YOLO: images/ e labels/ com train, val e test, e o data.yaml.
-# - Uma classe só, "carro". As 17 motos ficam de fora: as 10 reais são todas da sequência das 08:28 de 15/09,
-#   então não há como treinar e avaliar essa classe. Caixas duplicadas ou minúsculas também saem (comum.py).
+# - Uma classe só, "carro". As 30 motos ficam de fora (13 delas estavam marcadas como carro e foram corrigidas na
+#   revisão de 07/12): são poucas e de só dois dias (09/09 e 15/09), então não há como treinar e avaliar essa
+#   classe. Caixas duplicadas ou minúsculas também saem (comum.py).
 # - Fotos reais divididas por DIA. Na detecção a unidade é o carro: o mesmo carro na mesma vaga, fotografado
 #   minutos depois, é o mesmo objeto, e a regra dos 20 s da classificação deixaria ele no treino e no teste.
 #   O script testa todas as atribuições de dias e fica com a mais perto de 50/20/30 (padrão da disciplina)
