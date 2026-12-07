@@ -229,6 +229,40 @@ class EpocaBest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class TreinoFalhou(unittest.TestCase):
+    CAB = "epoch,time,metrics/mAP50(B),metrics/mAP50-95(B),val/box_loss\n"
+
+    def falhou(self, linhas):
+        tmp = tempfile.mkdtemp()
+        try:
+            p = os.path.join(tmp, "results.csv")
+            with open(p, "w") as f:
+                f.write(self.CAB + linhas)
+            return comum.treino_falhou(p), comum.instabilidade(p)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_treino_normal_nao_falhou(self):
+        self.assertEqual(self.falhou("1,10,0.5,0.1,1.2\n2,20,0.9,0.3,1.0\n3,30,0.9,0.4,0.9\n"), (None, []))
+
+    def test_best_na_primeira_epoca_e_falha(self):
+        # o modelo_s_s1 e o so_reais_s1 da primeira busca: a nota só caiu depois da 1ª época
+        motivo, _ = self.falhou("1,10,0.5,0.17,1.2\n2,20,0.1,0.05,3.0\n3,30,0.0,0.0,4.0\n")
+        self.assertIn("nunca melhorou", motivo)
+
+    def test_perda_nan_no_fim_e_falha(self):
+        motivo, _ = self.falhou("1,10,0.5,0.1,1.2\n2,20,0.9,0.3,nan\n")
+        self.assertIn("val/box_loss", motivo)
+
+    def test_metrica_nan_e_falha(self):
+        motivo, _ = self.falhou("1,10,0.5,0.1,1.2\n2,20,nan,0.3,1.0\n3,30,0.9,0.4,0.9\n")
+        self.assertIn("metrics/mAP50(B)", motivo)
+
+    def test_perda_nan_passageira_e_so_aviso(self):
+        # o modelo_s_s0 e o s2: NaN em algumas épocas, mas o treino se recuperou e terminou bem
+        self.assertEqual(self.falhou("1,10,0.5,0.1,1.2\n2,20,0.6,0.2,nan\n3,30,0.9,0.4,0.9\n"), (None, [2]))
+
+
 class ArquivoData(unittest.TestCase):
     def test_pasta_e_arquivo_conforme_o_experimento(self):
         j = os.path.join

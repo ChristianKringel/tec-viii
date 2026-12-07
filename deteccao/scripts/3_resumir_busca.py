@@ -3,7 +3,7 @@ import os, sys, csv, json, glob, argparse, statistics
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from comum import (BASE, DADOS_BASE, EXPERIMENTOS, combinar, motivo, escolher_oficial,  # noqa: E402
-                   sementes_comuns, completar_pastas, saida_utf8)
+                   sementes_comuns, completar_pastas, saida_utf8, treino_falhou, instabilidade)
 
 # Junta os treinos da busca (<resultados>/busca/*/metricas_val.json) e decide olhando só a VALIDAÇÃO:
 # - final.json: as mudanças que superaram a base por mais que o ruído entre sementes, a melhor de cada dimensão
@@ -14,8 +14,11 @@ from comum import (BASE, DADOS_BASE, EXPERIMENTOS, combinar, motivo, escolher_of
 # Busca interrompida: a decisão compara todos nas sementes que todos já têm (comum.sementes_comuns); para usar as
 # outras, complete a busca com o mesmo comando do 2_treinar.py e rode este script de novo.
 # Rode de novo depois do --exp final, para o final entrar na tabela e na escolha do oficial.
+# Treino que falhou (comum.treino_falhou: best.pt na 1ª época, métrica NaN ou perda NaN no fim) fica na tabela, mas
+# fora da média, da decisão e da escolha do oficial: ele não mede a configuração, só mostra que o treino divergiu.
 # Uso: python deteccao/scripts/3_resumir_busca.py [--resultados deteccao/resultados] [--teste-rapido]
-COLUNAS_CSV = ("exp", "seed", "P", "R", "F1", "mAP50", "mAP50_95", "epoca_best", "epocas", "tempo_min", "maquina")
+COLUNAS_CSV = ("exp", "seed", "P", "R", "F1", "mAP50", "mAP50_95", "epoca_best", "epocas", "tempo_min", "maquina",
+               "falhou")
 # Cores do gráfico (paleta de referência da skill de visualização): destaque em azul, o resto em cinza
 AZUL, CINZA, TINTA, TINTA2, GRADE, EIXO = "#257de0", "#8a8a8a", "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
@@ -31,7 +34,7 @@ def br(x, casas=3, sinal=False):
 def descricao(nome, runs):
     if nome == "base":
         return (f"{BASE['model'][:-3]}, {BASE['imgsz']} px, {BASE['epochs']} épocas, paciência {BASE['patience']}, "
-                f"batch {BASE['batch']}")
+                f"batch {BASE['batch']}, {BASE['optimizer']} com lr0 {str(BASE['lr0']).replace('.', ',')}")
     if nome in EXPERIMENTOS:
         _, treino, dados = EXPERIMENTOS[nome]
     else:   # final: o que foi treinado de fato, gravado no metricas_val.json
@@ -99,6 +102,9 @@ def main(argv=None):
     por_exp = {}
     for arq in sorted(glob.glob(os.path.join(a.resultados, "busca", "*", "metricas_val.json"))):
         r = json.load(open(arq, encoding="utf-8"))
+        res = os.path.join(os.path.dirname(arq), "results.csv")   # recalcula: vale também para treinos antigos
+        r["falhou"] = treino_falhou(res) if os.path.exists(res) else r.get("falhou")
+        r["instavel"] = instabilidade(res) if os.path.exists(res) else []
         por_exp.setdefault(r["exp"], []).append(r)
     if "base" not in por_exp:
         sys.exit(f"nenhum treino da base em {a.resultados}/busca: rode antes python deteccao/scripts/2_treinar.py")
@@ -111,7 +117,11 @@ def main(argv=None):
     sementes = sementes_comuns({e: {r["seed"] for r in rs} for e, rs in por_exp.items()}, EXPERIMENTOS)
     # na decisão, todos contam só com as sementes que todos já têm (mesma comparação para todos)
     usados = {e: [r for r in rs if r["seed"] in sementes] for e, rs in por_exp.items()}
-    notas = {e: [r["mAP50_95"] for r in rs] for e, rs in usados.items() if {r["seed"] for r in rs} == sementes}
+    ok = lambda rs: [r for r in rs if not r["falhou"]]   # noqa: E731  (treinos que contam na média)
+    notas = {e: [r["mAP50_95"] for r in ok(rs)] for e, rs in usados.items()
+             if {r["seed"] for r in rs} == sementes and ok(rs)}
+    if "base" not in notas:
+        sys.exit("todos os treinos da base falharam ou faltam sementes: veja os results.csv em busca/")
     fora = [f"{e}_s{r['seed']}" for e, rs in por_exp.items() for r in rs if r["seed"] not in sementes]
     usados = {e: usados[e] if e in notas else por_exp[e] for e in por_exp}   # final incompleto: mostra o que há
 
@@ -119,7 +129,7 @@ def main(argv=None):
     with open(os.path.join(a.resultados, "final.json"), "w", encoding="utf-8") as f:
         json.dump(dict(treino=treino, dados=dados, escolhidos=escolhidos), f, indent=2)
     oficial = escolher_oficial(notas)
-    melhor = max(usados[oficial], key=lambda r: r["mAP50_95"])
+    melhor = max(ok(usados[oficial]), key=lambda r: r["mAP50_95"])
     m, d = media_desvio(notas[oficial])
     with open(os.path.join(a.resultados, "oficial.json"), "w", encoding="utf-8") as f:
         json.dump(dict(exp=oficial, seed=melhor["seed"], pasta=f"{oficial}_s{melhor['seed']}",
@@ -131,7 +141,7 @@ def main(argv=None):
         w.writerow(COLUNAS_CSV)
         for e in por_exp:
             for r in por_exp[e]:
-                w.writerow([r[c] for c in COLUNAS_CSV])
+                w.writerow([r[c] or "" if c == "falhou" else r[c] for c in COLUNAS_CSV])
 
     ordem = ["base"] + [e for e in EXPERIMENTOS if e in por_exp and e != "base"] + (["final"] * ("final" in por_exp))
     mb = statistics.mean(notas["base"])
@@ -139,10 +149,18 @@ def main(argv=None):
               "| Época do best | Min por treino | Decisão |", "|" + "---|" * 9]
     print(f"\n{'experimento':14s}{'sem.':>5s}{'mAP50-95':>10s}{'dp':>7s}{'dif.':>8s}  decisão")
     for e in ordem:
-        rs = usados[e]
+        falhos = [r for r in usados[e] if r["falhou"]]
+        rs = ok(usados[e]) or usados[e]   # se todos falharam, a linha mostra as notas deles, marcadas como falha
         me, de = media_desvio([r["mAP50_95"] for r in rs])
-        dec = (motivo(e, notas, EXPERIMENTOS, escolhidos) if e in notas
-               else "incompleto: faltam sementes, fora da decisão")
+        if e in notas:
+            dec = motivo(e, notas, EXPERIMENTOS, escolhidos)
+        elif not ok(usados[e]):
+            dec = "todos os treinos falharam, fora da decisão"
+        else:
+            dec = "incompleto: faltam sementes, fora da decisão"
+        if falhos and ok(usados[e]):
+            dec += (f"; falhou e ficou fora da média: "
+                    + ", ".join(f"semente {r['seed']} ({r['falhou']})" for r in falhos))
         if e == oficial:
             dec += " (**oficial**)"
         med = lambda k: statistics.mean(r[k] for r in rs)   # noqa: E731
@@ -152,14 +170,26 @@ def main(argv=None):
         print(f"{e:14s}{len(rs):5d}{me:10.3f}{de:7.3f}{me - mb:+8.3f}  {dec.replace('**', '')}")
     n = len(sementes)
     nota_fora = f" Ainda fora da comparação (falta a mesma semente nos outros): {', '.join(fora)}." if fora else ""
+    todos_falhos = [f"{e}_s{r['seed']}" for e, rs in por_exp.items() for r in rs if r["falhou"]]
+    if todos_falhos:
+        nota_fora += (f" Treinos que falharam (best.pt na 1ª época ou perda NaN), fora das médias e da decisão: "
+                      f"{', '.join(todos_falhos)}.")
     with open(os.path.join(a.resultados, "busca.md"), "w", encoding="utf-8") as f:
         f.write(f"Busca de hiperparâmetros: cada experimento muda uma coisa em relação à base. Comparação com "
                 f"{n} semente{'s' * (n > 1)} ({', '.join(map(str, sorted(sementes)))}) por experimento.{nota_fora} "
                 f"Notas do best.pt na validação; o teste não participa de nenhuma escolha. Ruído = maior "
                 f"desvio-padrão entre as sementes da base e do experimento.\n\n" + "\n".join(linhas) + "\n")
-    grafico(ordem, {e: [r["mAP50_95"] for r in usados[e]] for e in ordem}, set(escolhidos) | {"final"}, oficial,
+    grafico(ordem, {e: [r["mAP50_95"] for r in (ok(usados[e]) or usados[e])] for e in ordem},
+            set(escolhidos) | {"final"}, oficial,
             os.path.join(a.resultados, "busca.png"))
 
+    if todos_falhos:
+        print(f"\nAVISO: treinos que falharam, fora das médias: {', '.join(todos_falhos)}. Veja o results.csv de cada "
+              f"um; se for a mesma configuração em várias sementes, o problema é a configuração.")
+    instaveis = [f"{e}_s{r['seed']} (épocas {r['instavel'][0]} a {r['instavel'][-1]})"
+                 for e, rs in por_exp.items() for r in rs if r["instavel"] and not r["falhou"]]
+    if instaveis:
+        print(f"\nAVISO: perda de validação NaN no meio do treino, que depois se recuperou: {', '.join(instaveis)}")
     if fora:
         print(f"\nAVISO: fora da comparação até os outros experimentos terem a mesma semente: {', '.join(fora)}")
     print(f"\nfinal.json: {escolhidos or 'nenhuma mudança superou a base'}")

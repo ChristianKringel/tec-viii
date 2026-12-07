@@ -1,4 +1,4 @@
-import os, re, sys, csv, glob, hashlib, itertools, statistics
+import os, re, sys, csv, glob, math, hashlib, itertools, statistics
 
 # Funções usadas pelos scripts de detecção (1_preparar_dataset, 2_treinar, 3_resumir_busca, 4_avaliar_teste).
 # Testes: deteccao/scripts/test_deteccao.py
@@ -10,7 +10,9 @@ IOU_DUPLICADA = 0.9                     # duas caixas com IoU acima disso são o
 
 # Experimentos da busca: cada um muda UMA coisa em relação à base (aula de pré-processamento: "um parâmetro por
 # vez, mesma semente, mesmas épocas"). Os da mesma dimensão competem entre si.
-BASE = dict(model="yolo26n.pt", imgsz=640, epochs=100, patience=20, batch=16)   # o treino do manual de detecção
+# O treino do manual de detecção, com o otimizador fixo: com optimizer="auto" e tão poucas imagens a YOLO escolhe
+# AdamW com lr 0,002, e na primeira busca dois treinos divergiram com ele (perda NaN, best.pt na época 1).
+BASE = dict(model="yolo26n.pt", imgsz=640, epochs=100, patience=20, batch=16, optimizer="SGD", lr0=0.01)
 DADOS_BASE = dict(preproc="nenhum", dados="todas")
 EXPERIMENTOS = {   # nome: (dimensão, mudanças no treino, mudanças nos dados)
     "base":        (None, {}, {}),
@@ -223,6 +225,35 @@ def saida_utf8():
 def f1(p, r):
     """Média harmônica de precisão e recall (manual de detecção)."""
     return 2 * p * r / (p + r) if p + r > 0 else 0.0
+
+
+def _nao_finitos(linha, prefixos):
+    return [k for k, v in linha.items() if k.startswith(prefixos) and not math.isfinite(float(v))]
+
+
+def treino_falhou(arq_results_csv):
+    """Motivo pelo qual o treino falhou, ou None. Falhou se o best.pt ficou na 1ª época (o treino nunca melhorou e a
+    parada antecipada o encerrou depois da paciência), se alguma métrica de validação virou NaN, ou se a perda de
+    validação terminou em NaN. Um treino assim não mede a configuração e não pode entrar na média da busca.
+    Perda NaN numa época do meio, com o treino se recuperando depois, não é falha (ver instabilidade)."""
+    with open(arq_results_csv, encoding="utf-8") as f:
+        linhas = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(f)]
+    for r in linhas:
+        for k in _nao_finitos(r, ("metrics/",)):
+            return f"{k} = {r[k]} na época {int(float(r['epoch']))}"
+    for k in _nao_finitos(linhas[-1], ("val/",)):
+        return f"{k} = {linhas[-1][k]} na última época"
+    ep, epocas = epoca_best(arq_results_csv)
+    if ep <= 1 < epocas:
+        return f"best.pt na época {ep} de {epocas}: o treino nunca melhorou"
+    return None
+
+
+def instabilidade(arq_results_csv):
+    """Épocas em que a perda de validação virou NaN e o treino se recuperou depois (aviso, não falha)."""
+    with open(arq_results_csv, encoding="utf-8") as f:
+        linhas = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(f)]
+    return [int(float(r["epoch"])) for r in linhas[:-1] if _nao_finitos(r, ("val/",))]
 
 
 def epoca_best(arq_results_csv):

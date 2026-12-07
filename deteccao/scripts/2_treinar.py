@@ -3,7 +3,7 @@ import os, sys, json, time, shutil, argparse, platform
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))   # o script fica em deteccao/scripts/
 sys.path.insert(0, AQUI)
-from comum import (BASE, DADOS_BASE, EXPERIMENTOS, SEEDS, f1, epoca_best, arquivo_data,  # noqa: E402
+from comum import (BASE, DADOS_BASE, EXPERIMENTOS, SEEDS, f1, epoca_best, treino_falhou, arquivo_data,  # noqa: E402
                    impressao_digital, completar_pastas, saida_utf8)
 
 # Treina os experimentos da busca de hiperparâmetros (EXPERIMENTOS em comum.py) com cada semente e guarda o que o
@@ -106,18 +106,22 @@ def main(argv=None):
                 name="val_best", exist_ok=True, plots=False, verbose=False, **extra)
             p, r = float(m.box.mp), float(m.box.mr)
             ep_best, epocas = epoca_best(os.path.join(pasta, "results.csv"))
+            falhou = treino_falhou(os.path.join(pasta, "results.csv"))
             os.makedirs(destino, exist_ok=True)
             for arq in ("results.csv", "results.png", "args.yaml"):
                 if os.path.exists(os.path.join(pasta, arq)):
                     shutil.copy2(os.path.join(pasta, arq), destino)
             metricas = dict(exp=exp, seed=seed, P=p, R=r, F1=f1(p, r), mAP50=float(m.box.map50),
                             mAP50_95=float(m.box.map), epoca_best=ep_best, epocas=epocas,
-                            tempo_min=round(minutos, 1), treino=treino, dados=dados, dataset=digital,
+                            tempo_min=round(minutos, 1), falhou=falhou, treino=treino, dados=dados, dataset=digital,
                             teste_rapido=a.teste_rapido, maquina=maquina(), ultralytics=ultralytics.__version__)
             with open(arq_metricas, "w", encoding="utf-8") as f:   # por último: a existência dele marca o treino
                 json.dump(metricas, f, indent=2, ensure_ascii=False)   # como concluído
             print(f"{nome}: mAP50-95 val {metricas['mAP50_95']:.3f} (best.pt da época {ep_best} de {epocas}), "
                   f"{minutos:.1f} min", flush=True)
+            if falhou:
+                print(f"AVISO: {nome} falhou ({falhou}). Ele fica registrado, mas o 3_resumir_busca.py o deixa fora "
+                      f"da média e da decisão.", flush=True)
 
 
 if __name__ == "__main__":
