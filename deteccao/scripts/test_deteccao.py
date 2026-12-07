@@ -263,6 +263,33 @@ class TreinoFalhou(unittest.TestCase):
         self.assertEqual(self.falhou("1,10,0.5,0.1,1.2\n2,20,0.6,0.2,nan\n3,30,0.9,0.4,0.9\n"), (None, [2]))
 
 
+class TamanhoDoCarro(unittest.TestCase):
+    def test_lado_medido_com_a_foto_em_640(self):
+        # foto 1280 x 720: tudo vale a metade em 640 px; caixa 30 x 30 -> lado 15, 40 x 40 -> 20, 64 x 64 -> 32
+        self.assertEqual(comum.faixa_tamanho((0, 0, 30, 30), 1280, 720), "< 16 px")
+        self.assertEqual(comum.faixa_tamanho((0, 0, 40, 40), 1280, 720), "16 a 32 px")
+        self.assertEqual(comum.faixa_tamanho((0, 0, 64, 64), 1280, 720), ">= 32 px")
+
+    def test_lado_e_a_raiz_da_area(self):
+        # 10 x 40 em 640 px: lado 20, embora o maior lado da caixa seja 40
+        self.assertEqual(comum.faixa_tamanho((0, 0, 10, 40), 640, 480), "16 a 32 px")
+
+    def test_recall_por_faixa(self):
+        r = comum.recall_por_tamanho([("< 16 px", True), ("< 16 px", False), (">= 32 px", True)])
+        self.assertEqual(list(r), list(comum.FAIXAS_TAMANHO))
+        self.assertEqual(r["< 16 px"], dict(carros=2, acertos=1, recall=0.5))
+        self.assertEqual(r["16 a 32 px"], dict(carros=0, acertos=0, recall=None))
+        self.assertEqual(r[">= 32 px"]["recall"], 1.0)
+
+
+class EscolherBaseline(unittest.TestCase):
+    def test_maior_nota_entre_as_que_nao_falharam(self):
+        self.assertEqual(comum.escolher_baseline({0: (0.75, None), 1: (0.80, "nunca melhorou"), 2: (0.76, None)}), 2)
+
+    def test_todas_falharam(self):
+        self.assertIsNone(comum.escolher_baseline({0: (0.1, "NaN")}))
+
+
 class ArquivoData(unittest.TestCase):
     def test_pasta_e_arquivo_conforme_o_experimento(self):
         j = os.path.join
@@ -500,6 +527,28 @@ class PipelineCompleto(unittest.TestCase):
                 self.assertEqual(int(r["acertos"]) + int(r["falsos_positivos"]), int(r["carros_previstos"]), r["imagem"])
                 self.assertTrue(os.path.exists(os.path.join(res, "teste", "galeria", os.path.splitext(r["imagem"])[0] + ".jpg")))
             self.assertTrue(os.path.exists(os.path.join(res, "modelo_final", "best.pt")))
+            self.assertEqual(list(resumo["recall_por_tamanho"]), list(comum.FAIXAS_TAMANHO))
+            self.assertEqual(sum(v["carros"] for v in resumo["recall_por_tamanho"].values()),
+                             sum(int(r["carros_reais"]) for r in linhas))
+            self.assertIn("Recall por tamanho", open(os.path.join(res, "teste", "teste.md"), encoding="utf-8").read())
+
+            # baseline no teste: se o oficial for a própria base, aponta o oficial para o so_reais para o baseline
+            # ser avaliado à parte, como na busca de verdade
+            if resumo["baseline"]["igual_ao_oficial"]:
+                arq = os.path.join(res, "oficial.json")
+                of = json.load(open(arq))
+                m = json.load(open(os.path.join(res, "busca", "so_reais_s0", "metricas_val.json")))
+                of.update(exp="so_reais", seed=0, pasta="so_reais_s0", mAP50_95_val=m["mAP50_95"])
+                json.dump(of, open(arq, "w"))
+                rodar("4_avaliar_teste.py", *pastas)
+                resumo = json.load(open(os.path.join(res, "teste", "resumo.json")))
+            b = resumo["baseline"]
+            self.assertFalse(b["igual_ao_oficial"])
+            self.assertEqual((b["exp"], b["seed"]), ("base", 0))
+            self.assertTrue(0.0 <= b["teste"]["mAP50_95"] <= 1.0)
+            self.assertTrue(os.path.exists(os.path.join(res, "teste", "baseline", "previsoes_teste.csv")))
+            self.assertTrue(glob.glob(os.path.join(res, "teste", "baseline", "graficos_best", "*.png")))
+            self.assertIn("Baseline (base)", open(os.path.join(res, "teste", "teste.md"), encoding="utf-8").read())
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

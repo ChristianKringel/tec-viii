@@ -227,6 +227,33 @@ def f1(p, r):
     return 2 * p * r / (p + r) if p + r > 0 else 0.0
 
 
+FAIXAS_TAMANHO = ("< 16 px", "16 a 32 px", ">= 32 px")   # lado do carro com a foto reduzida a 640 px no lado maior
+
+
+def faixa_tamanho(c, W, H, lado_ref=640):
+    """Faixa de tamanho de uma caixa xyxy numa foto W x H. O lado é a raiz da área, medido com a foto reduzida a
+    lado_ref px no lado maior: a mesma régua para todas as fotos e todos os modelos, seja qual for o imgsz."""
+    lado = ((c[2] - c[0]) * (c[3] - c[1])) ** 0.5 * lado_ref / max(W, H)
+    return FAIXAS_TAMANHO[0] if lado < 16 else FAIXAS_TAMANHO[1] if lado < 32 else FAIXAS_TAMANHO[2]
+
+
+def recall_por_tamanho(carros):
+    """carros: [(faixa, acertou)] de cada carro anotado -> {faixa: {carros, acertos, recall}}, na ordem das faixas."""
+    out = {}
+    for faixa in FAIXAS_TAMANHO:
+        acertos = [ok for f, ok in carros if f == faixa]
+        out[faixa] = dict(carros=len(acertos), acertos=sum(acertos),
+                          recall=sum(acertos) / len(acertos) if acertos else None)
+    return out
+
+
+def escolher_baseline(notas_por_semente):
+    """notas_por_semente: {semente: (mAP50-95 de validação, motivo da falha ou None)} da base. Mesma regra do modelo
+    oficial: a semente de maior nota na validação, entre as que não falharam. None se todas falharam."""
+    ok = {s: n for s, (n, falhou) in notas_por_semente.items() if not falhou}
+    return max(ok, key=lambda s: (ok[s], -s)) if ok else None
+
+
 def _nao_finitos(linha, prefixos):
     return [k for k, v in linha.items() if k.startswith(prefixos) and not math.isfinite(float(v))]
 
