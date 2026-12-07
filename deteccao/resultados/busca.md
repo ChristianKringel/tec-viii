@@ -10,3 +10,4 @@ Busca de hiperparâmetros: cada experimento muda uma coisa em relação à base.
 | sem_mosaico | mosaic=0.0 | 0,749 ± 0,005 | -0,006 | 0,948 | 0,913 | 87 de 98 | 3,5 | não melhorou |
 | clahe | preproc=clahe | 0,762 ± 0,006 | +0,006 | 0,959 | 0,940 | 82 de 98 | 3,6 | melhorou além do ruído: entra no final |
 | so_reais | dados=reais | 0,602 ± 0,220 | -0,154 | 0,817 | 0,778 | 64 de 74 | 2,2 | não melhorou |
+| final | imgsz=1280, batch=8, preproc=clahe | 0,848 ± 0,005 | +0,092 | 0,978 | 0,962 | 91 de 100 | 48,8 | combinação: clahe + img1280 |
