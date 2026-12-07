@@ -153,6 +153,15 @@ O teste foi usado uma vez, depois de toda a busca, sem ajustes posteriores. O `b
   contagem quase certa com muitos carros perdidos e muitos falsos positivos.
 - **Referência:** o erro de contagem do modelo é comparado ao de um chute fixo, a média de carros por foto real do
   treino (38,7). Um modelo útil precisa errar bem menos que esse chute.
+- **Baseline x proposto:** a base da busca (YOLO26n a 640 px, na semente de maior nota na validação) também é avaliada
+  no teste, com as mesmas métricas e o mesmo procedimento de contagem, para comparar o modelo de partida com o modelo
+  proposto. Isso não muda nenhuma escolha: o baseline só é medido para a comparação.
+- **Erros por tamanho do carro:** como há uma classe só, a pergunta "quais classes são mais difíceis" vira "quais
+  carros são mais difíceis". O recall é separado pelo tamanho do carro (lado, a raiz da área, com a foto reduzida a
+  640 px: menos de 16 px, de 16 a 32 px e 32 px ou mais), para os dois modelos.
+
+**[RESULTADO: tabela baseline x proposto do `teste.md` e recall por tamanho: o ganho do modelo proposto vem dos carros
+pequenos?]**
 
 **[RESULTADO: tabela de `resultados/teste/teste.md` com best.pt e last.pt (época, mAP50-95 de validação e métricas
 no teste) e a comparação validação × teste.]**

@@ -13,7 +13,7 @@ Christian: carro e moto, divisão por sequências de 20 s) está guardado, como 
 | `scripts/1_preparar_dataset.py` | monta `deteccao/dataset_det/` (formato YOLO) e, com `--clahe`, a cópia `deteccao/dataset_det_clahe/` |
 | `scripts/2_treinar.py` | treina os experimentos da busca, cada um com 3 sementes |
 | `scripts/3_resumir_busca.py` | tabela e gráfico da busca; escolhe a combinação final e o modelo oficial |
-| `scripts/4_avaliar_teste.py` | avalia o modelo oficial no teste, analisa a contagem e copia o modelo final |
+| `scripts/4_avaliar_teste.py` | avalia no teste o modelo oficial e o baseline (a base da busca), analisa a contagem e o recall por tamanho do carro e copia o modelo final |
 | `scripts/comum.py` | regras usadas pelos scripts (divisão, limpeza dos rótulos, regra de decisão da busca) |
 | `scripts/test_deteccao.py` | testes: `python -m unittest discover -s deteccao/scripts -v` |
 
@@ -157,5 +157,7 @@ troque os `.txt` em `dados/anotacoes/`, gere os previews com
 | Busca de hiperparâmetros | `resultados/busca.md`, `resultados/busca.png`, `resultados/busca.csv` |
 | Curvas de treino | `resultados/busca/<experimento>_s<semente>/results.png` |
 | Resultado no teste | `resultados/teste/teste.md`, `resultados/teste/graficos_best/` (matriz de confusão, curva PR) |
+| Baseline x proposto | tabela de comparação no `resultados/teste/teste.md`; gráficos do baseline em `resultados/teste/baseline/graficos_best/` e contagem por foto em `resultados/teste/baseline/previsoes_teste.csv` |
+| Padrões de erro por tamanho | tabela de recall por tamanho do carro no `resultados/teste/teste.md` (e `recall_por_tamanho` no `resumo.json`) |
 | Exemplos de acertos e erros | `resultados/teste/galeria/` |
 | Modelo entregue | `resultados/modelo_final/best.pt` e `info.json` (limiar de contagem e como usar) |
