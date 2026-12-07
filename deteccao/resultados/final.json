@@ -1,0 +1,13 @@
+{
+  "treino": {
+    "imgsz": 1280,
+    "batch": 8
+  },
+  "dados": {
+    "preproc": "clahe"
+  },
+  "escolhidos": [
+    "clahe",
+    "img1280"
+  ]
+}
