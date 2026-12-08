@@ -19,7 +19,11 @@ from comum import (BASE, DADOS_BASE, EXPERIMENTOS, SEEDS, f1, epoca_best, treino
 # - --exp final: treina a combinação escolhida por 3_resumir_busca.py (<resultados>/final.json).
 # - --teste-rapido: 1 época com imagens de 320 px, só para conferir a instalação. As notas não valem nada e vão para
 #   deteccao/resultados_teste_rapido e deteccao/runs_teste_rapido.
-# Uso: python deteccao/scripts/2_treinar.py [--exp base img960 ...] [--seeds 0 1 2] [--device 0] [--workers 4] [--teste-rapido]
+# - --batch: troca o batch de todos os treinos desta chamada (ex.: 4 numa placa com pouca memória). Fica registrado
+#   em metricas_val.json; use outras pastas em --resultados e --runs para não misturar com treinos de outro batch.
+# - --val-device: onde medir de novo a nota do best.pt (padrão: o mesmo --device). Na GPU AMD (ROCm) essa medida sai
+#   errada, então lá use --val-device cpu.
+# Uso: python deteccao/scripts/2_treinar.py [--exp base img960 ...] [--seeds 0 1 2] [--device 0] [--workers 4] [--batch 4] [--val-device cpu] [--teste-rapido]
 PESOS = os.path.join(RAIZ, "deteccao", "pesos_pre_treinados")   # a YOLO baixa aqui o yolo26n.pt/yolo26s.pt (COCO) na 1ª vez
 RAPIDO = dict(epochs=1, imgsz=320, batch=4)
 
@@ -53,6 +57,8 @@ def main(argv=None):
     ap.add_argument("--runs", help="padrão: deteccao/runs")
     ap.add_argument("--device", help="ex.: 0 (primeira GPU) ou cpu; padrão: a YOLO escolhe")
     ap.add_argument("--workers", type=int, help="processos que carregam as imagens (padrão da YOLO: 8)")
+    ap.add_argument("--batch", type=int, help="troca o batch de todos os treinos (padrão: o do experimento)")
+    ap.add_argument("--val-device", help="onde medir a nota do best.pt na validação (padrão: o mesmo --device)")
     ap.add_argument("--teste-rapido", action="store_true", help="1 época, 320 px: só confere a instalação")
     a = ap.parse_args(argv)
     completar_pastas(a)
@@ -84,6 +90,8 @@ def main(argv=None):
             if cfg is None:
                 continue
             treino, dados = cfg
+            if a.batch:
+                treino["batch"] = a.batch
             if a.teste_rapido:
                 treino.update(RAPIDO)
             data = arquivo_data(a.dados, dados)
@@ -103,7 +111,8 @@ def main(argv=None):
             pasta = os.path.join(a.runs, nome)
             m = YOLO(os.path.join(pasta, "weights", "best.pt")).val(
                 data=data, split="val", imgsz=treino["imgsz"], batch=treino["batch"], project=pasta,
-                name="val_best", exist_ok=True, plots=False, verbose=False, **extra)
+                name="val_best", exist_ok=True, plots=False, verbose=False,
+                **{**extra, **({"device": a.val_device} if a.val_device else {})})
             p, r = float(m.box.mp), float(m.box.mr)
             ep_best, epocas = epoca_best(os.path.join(pasta, "results.csv"))
             falhou = treino_falhou(os.path.join(pasta, "results.csv"))
@@ -115,6 +124,8 @@ def main(argv=None):
                             mAP50_95=float(m.box.map), epoca_best=ep_best, epocas=epocas,
                             tempo_min=round(minutos, 1), falhou=falhou, treino=treino, dados=dados, dataset=digital,
                             teste_rapido=a.teste_rapido, maquina=maquina(), ultralytics=ultralytics.__version__)
+            if a.val_device:
+                metricas["val_device"] = a.val_device
             with open(arq_metricas, "w", encoding="utf-8") as f:   # por último: a existência dele marca o treino
                 json.dump(metricas, f, indent=2, ensure_ascii=False)   # como concluído
             print(f"{nome}: mAP50-95 val {metricas['mAP50_95']:.3f} (best.pt da época {ep_best} de {epocas}), "
