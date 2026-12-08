@@ -1,0 +1,39 @@
+{
+  "exp": "final",
+  "seed": 2,
+  "P": 0.9547521222700891,
+  "R": 0.9738708144624874,
+  "F1": 0.9642167053143236,
+  "mAP50": 0.9816358305689188,
+  "mAP50_95": 0.8238298427559148,
+  "epoca_best": 91,
+  "epocas": 100,
+  "tempo_min": 12.7,
+  "falhou": null,
+  "treino": {
+    "model": "yolo26s.pt",
+    "imgsz": 1280,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 4,
+    "optimizer": "SGD",
+    "lr0": 0.01
+  },
+  "dados": {
+    "preproc": "nenhum",
+    "dados": "todas"
+  },
+  "dataset": "0d07637b03b5",
+  "teste_rapido": false,
+  "maquina": "AMD Radeon RX 6600",
+  "ultralytics": "8.4.227",
+  "val_device": "cpu",
+  "val_gpu_descartada": {
+    "P": 0.027214545044475107,
+    "R": 0.030836522689994532,
+    "F1": 0.028912540923464618,
+    "mAP50": 0.0276661845164285,
+    "mAP50_95": 0.02288912312664115
+  },
+  "nota_val": "A validação separada na GPU AMD (ROCm) deu valores errados; refeita na CPU com o mesmo best.pt."
+}

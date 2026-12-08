@@ -1,0 +1,12 @@
+{
+  "treino": {
+    "imgsz": 1280,
+    "batch": 8,
+    "model": "yolo26s.pt"
+  },
+  "dados": {},
+  "escolhidos": [
+    "img1280",
+    "modelo_s"
+  ]
+}

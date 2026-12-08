@@ -23,3 +23,4 @@ teste-remocao/
 deteccao/dataset_det/
 previews/
 .venv-rocm/
+deteccao/resultados_rx6600/*.log
