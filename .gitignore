@@ -22,3 +22,4 @@ cv_saida/
 teste-remocao/
 deteccao/dataset_det/
 previews/
+.venv-rocm/
