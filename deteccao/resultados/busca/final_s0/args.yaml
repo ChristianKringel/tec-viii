@@ -1,7 +1,7 @@
 task: detect
 mode: train
-model: /mnt/c/Users/henri/Documents/GitHub/tec-viii/deteccao/pesos_pre_treinados/yolo26n.pt
-data: /mnt/c/Users/henri/Documents/GitHub/tec-viii/deteccao/dataset_det_clahe/data.yaml
+model: /mnt/c/Users/henri/Documents/GitHub/tec-viii/deteccao/pesos_pre_treinados/yolo26s.pt
+data: /mnt/c/Users/henri/Documents/GitHub/tec-viii/deteccao/dataset_det/data.yaml
 epochs: 100
 time: null
 patience: 20
@@ -17,7 +17,7 @@ name: final_s0
 exist_ok: true
 pretrained: true
 cls_remap: true
-optimizer: auto
+optimizer: SGD
 verbose: true
 seed: 0
 deterministic: true

@@ -3,9 +3,9 @@
     "exp": "img1280",
     "seed": 0,
     "pasta": "img1280_s0",
-    "mAP50_95_val": 0.8584208613817437,
-    "mAP50_95_val_media": 0.8509795377812303,
-    "mAP50_95_val_desvio": 0.006517826723817514,
+    "mAP50_95_val": 0.8065621521534665,
+    "mAP50_95_val_media": 0.8018970873638812,
+    "mAP50_95_val_desvio": 0.004041217619530644,
     "sementes": [
       0,
       1,
@@ -17,50 +17,119 @@
     "imgsz": 1280,
     "epochs": 100,
     "patience": 20,
-    "batch": 8
+    "batch": 8,
+    "optimizer": "SGD",
+    "lr0": 0.01
   },
   "dados": {
     "preproc": "nenhum",
     "dados": "todas"
   },
-  "epoca_best": 82,
-  "epocas": 100,
+  "epoca_best": 62,
+  "epocas": 82,
   "pesos": {
     "best": {
-      "epoca": 82,
-      "mAP50_95_val": 0.85904,
-      "P": 0.9589928500652457,
-      "R": 0.9315184779010117,
-      "F1": 0.9450560245748236,
-      "mAP50": 0.9768334451950068,
-      "mAP50_95": 0.7848917053994001
+      "epoca": 62,
+      "mAP50_95_val": 0.80649,
+      "P": 0.9594054910590905,
+      "R": 0.9716024340770791,
+      "F1": 0.9654654424208996,
+      "mAP50": 0.9824994052117102,
+      "mAP50_95": 0.8507804759872541
     },
     "last": {
-      "epoca": 100,
-      "mAP50_95_val": 0.84823,
-      "P": 0.9716074567592918,
-      "R": 0.9326351144106345,
-      "F1": 0.9517224804402993,
-      "mAP50": 0.9771750692237575,
-      "mAP50_95": 0.7791491852543586
+      "epoca": 82,
+      "mAP50_95_val": 0.79949,
+      "P": 0.9546917914261196,
+      "R": 0.9695740365111561,
+      "F1": 0.9620753644306386,
+      "mAP50": 0.9836324348789307,
+      "mAP50_95": 0.8560076420100915
     }
   },
   "contagem": {
-    "conf": 0.2,
-    "mae_val": 1.3333333333333333,
-    "mae_teste": 3.3,
-    "erro_medio_teste": 1.9,
+    "conf": 0.45,
+    "mae_val": 0.6923076923076923,
+    "mae_teste": 2.3,
+    "erro_medio_teste": 0.3,
     "acuracia_ocupacao_teste": 1,
-    "referencia_carros_por_foto": 28.5,
-    "mae_referencia": 19.2,
-    "acuracia_ocupacao_referencia": 0,
+    "referencia_carros_por_foto": 39.0,
+    "mae_referencia": 10.3,
+    "acuracia_ocupacao_referencia": 1,
     "imagens_teste": 10,
-    "carros_reais_teste": 477,
+    "carros_reais_teste": 493,
     "carros_previstos_teste": 496,
-    "acertos_teste": 459,
-    "falsos_positivos_teste": 37,
-    "perdidos_teste": 18,
-    "precisao_no_limiar": 0.9254032258064516,
-    "recall_no_limiar": 0.9622641509433962
+    "acertos_teste": 477,
+    "falsos_positivos_teste": 19,
+    "perdidos_teste": 16,
+    "precisao_no_limiar": 0.9616935483870968,
+    "recall_no_limiar": 0.9675456389452333
+  },
+  "recall_por_tamanho": {
+    "< 16 px": {
+      "carros": 70,
+      "acertos": 66,
+      "recall": 0.9428571428571428
+    },
+    "16 a 32 px": {
+      "carros": 284,
+      "acertos": 274,
+      "recall": 0.9647887323943662
+    },
+    ">= 32 px": {
+      "carros": 139,
+      "acertos": 137,
+      "recall": 0.9856115107913669
+    }
+  },
+  "baseline": {
+    "igual_ao_oficial": false,
+    "exp": "base",
+    "seed": 0,
+    "pasta": "base_s0",
+    "treino": {
+      "model": "yolo26n.pt",
+      "imgsz": 640,
+      "epochs": 100,
+      "patience": 20,
+      "batch": 16,
+      "optimizer": "SGD",
+      "lr0": 0.01
+    },
+    "dados": {
+      "preproc": "nenhum",
+      "dados": "todas"
+    },
+    "mAP50_95_val": 0.7283696901617813,
+    "epoca_best": 65,
+    "epocas": 85,
+    "teste": {
+      "P": 0.9422345333746458,
+      "R": 0.9264078791918549,
+      "F1": 0.9342541835664006,
+      "mAP50": 0.9682526721431574,
+      "mAP50_95": 0.731060648714208
+    },
+    "conf": 0.35,
+    "mae_val": 1.0769230769230769,
+    "mae_teste": 3.9,
+    "erro_medio_teste": -0.7,
+    "recall_por_tamanho": {
+      "< 16 px": {
+        "carros": 70,
+        "acertos": 58,
+        "recall": 0.8285714285714286
+      },
+      "16 a 32 px": {
+        "carros": 284,
+        "acertos": 266,
+        "recall": 0.9366197183098591
+      },
+      ">= 32 px": {
+        "carros": 139,
+        "acertos": 137,
+        "recall": 0.9856115107913669
+      }
+    }
   }
 }
