@@ -111,6 +111,35 @@ from google.colab import drive; drive.mount("/content/drive")
 Se a sessão cair, abra outra e rode as mesmas células: os treinos já gravados no Drive são pulados. Se o repositório
 for privado, o `git clone` pede um token do GitHub.
 
+## Reprodutibilidade: GPU AMD (RX 6600)
+
+A busca oficial rodou numa RTX 3050 Laptop. Para conferir se o resultado depende da placa, o `img1280` e o `final`
+foram treinados de novo numa RX 6600 (8 GB, Linux, ROCm), com 3 sementes cada. Os resultados ficam em
+`deteccao/resultados_rx6600/`, separados dos oficiais e fora de qualquer decisão:
+
+| Experimento | Placa | Batch | mAP50-95 val (3 sementes) | Min por treino |
+|---|---|---|---|---|
+| img1280 | RTX 3050 Laptop | 8 | 0,802 ± 0,004 | 35,8 |
+| img1280 | RX 6600 | 8 | 0,801 ± 0,004 | 9,5 |
+| final | RTX 3050 Laptop | 8 | 0,820 ± 0,004 | 115,5 |
+| final | RX 6600 | 4 | 0,820 ± 0,004 | 11,9 |
+
+Mesma configuração, mesma nota (diferença de até 0,001 por semente). O `final` com batch 8 não cabe nos 8 GB da RX
+6600; com batch 4 (`--batch 4`) a nota foi a mesma.
+
+Para rodar numa GPU AMD no Linux: PyTorch para ROCm numa venv à parte (`.venv-rocm`, fora do git) e
+
+```
+HSA_OVERRIDE_GFX_VERSION=10.3.0 CPLUS_INCLUDE_PATH=/usr/include/c++/11:/usr/include/x86_64-linux-gnu/c++/11 \
+MIOPEN_FIND_MODE=FAST .venv-rocm/bin/python deteccao/scripts/2_treinar.py --device 0 --val-device cpu ...
+```
+
+- `HSA_OVERRIDE_GFX_VERSION=10.3.0`: a RX 6600 (gfx1032) não está na lista oficial do ROCm.
+- `CPLUS_INCLUDE_PATH`: o MIOpen compila kernels na hora e não acha os headers C++ se o GCC mais novo instalado não
+  tiver o `libstdc++-dev` (aqui, o 12 sem headers; os do 11 servem).
+- `--val-device cpu`: a validação separada do best.pt na GPU AMD dá notas erradas (perto de 0,02) ou quebra. O treino
+  em si está certo; a nota é medida na CPU. Pelo mesmo motivo, rode o `4_avaliar_teste.py` com `--device cpu`.
+
 ## Revisão das anotações
 
 **Regra do grupo:** conta todo carro **estacionado** no pátio, incluindo a borda direita, perto do muro grafitado e do
