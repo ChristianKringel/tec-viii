@@ -193,6 +193,7 @@
   .flow .step{flex:1;background:var(--blue-soft);border-radius:10px;padding:14px 12px;text-align:center}
   .flow .step b{display:block;font-size:15.5px;color:var(--blue-dark)}
   .flow .step span{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
+  table.compact td, table.compact th{padding-top:5px;padding-bottom:5px}
   .flow .arrow{display:flex;align-items:center;font-size:22px;font-weight:800;color:var(--blue)}
 </style>
 </head>
@@ -257,8 +258,8 @@
         <div class="card" style="padding:13px 17px"><h4>Por que detecção</h4>
           <p>Dá um número em vez de uma faixa e deixa os erros visíveis</p></div>
         <div class="card" style="padding:13px 17px"><h4>O que a detecção permite depois</h4>
-          <p>Contar carros, estimar a ocupação e recortar cada carro (ROI);
-          <p>Classificação da cor.</p></p></div>
+          <p>Contar carros, estimar a ocupação e recortar cada carro (ROI);</p>
+          <p>Classificação da cor.</p></div>
         <div class="card orange" style="padding:13px 17px"><h4>A dificuldade</h4>
           <p>Fotos de celular, tiradas na mão, de pontos diferentes, com carros pequenos e encobertos por postes e luminárias.</p></div>
       </div>
@@ -274,12 +275,12 @@
     <div class="eyebrow">2 · Dataset de detecção</div>
     <h2>O conjunto de dados</h2>
     <div class="rule"></div>
-    <div class="stats" style="margin-bottom:20px">
-      <div class="stat"><div class="n">44</div><div class="l">Fotos reais<br></div></div>
+    <div class="stats" style="margin-bottom:20px;grid-template-columns:repeat(5,1fr)">
+      <div class="stat"><div class="n">44</div><div class="l">Fotos reais</div></div>
+      <div class="stat"><div class="n">36</div><div class="l">Imagens sintéticas<br>25 inpainting + 11 IA</div></div>
       <div class="stat"><div class="n">1.636</div><div class="l">Carros anotados<br>nas fotos reais</div></div>
-      #FALAR AQUI O NUMERO TOTAL DE CARROS ANOTADOS, EM TODAS AS IMAGENS
-      <div class="stat"><div class="n">36</div><div class="l">imagens sintéticas<br>25 inpainting + 11 IA</div></div>
-      <div class="stat"><div class="n">Classe: Carro</div><div class="l"></div></div>
+      <div class="stat"><div class="n">2.380</div><div class="l">Carros anotados<br>nas 80 imagens</div></div>
+      <div class="stat"><div class="n">Carro</div><div class="l">Classe única</div></div>
     </div>
     <div class="split" style="grid-template-columns:1fr 1fr">
       <ul class="pts sm">
@@ -367,7 +368,7 @@
       <ul class="pts sm">
         <li><b>Como achamos:</b> um primeiro modelo rodou em todas as fotos, e cada discordância forte com a
             anotação foi conferida na imagem.</li>
-        <li><b>Depois, uma revisão manual de todas as fotos.</b>
+        <li><b>Depois, uma revisão manual de todas as fotos.</b></li>
       </ul>
       <table style="font-size:13.5px">
         <tr><th>Correção</th><th style="text-align:right">Caixas</th></tr>
@@ -514,18 +515,26 @@
 <section class="slide">
   <div class="body tight">
     <div class="eyebrow">4 · Busca de hiperparâmetros</div>
-    <h2>[RESULTADO] Qual mudança ajudou</h2>
+    <h2>A resolução da entrada foi o que mais ajudou</h2>
     <div class="rule" style="margin:13px 0 14px"></div>
     <div class="split" style="grid-template-columns:1.1fr .9fr">
-      <div class="ph" style="height:440px"><span>[RESULTADO] gráfico <code>deteccao/resultados/busca.png</code>
-        (média e desvio de cada experimento na validação)</span></div>
+      <img src="img/det_res_busca.png" style="width:100%;height:430px;object-fit:contain" alt="mAP50-95 de validação de cada experimento da busca, com média e desvio das sementes">
       <div>
-        <div class="ph" style="height:200px;margin-bottom:14px"><span>[RESULTADO] tabela resumida de <code>busca.md</code>:
-          experimento, mAP50-95 val (média ± dp), diferença para a base, decisão, minutos por treino</span></div>
-        <ul class="pts sm">
-          <li>[RESULTADO] Quais mudanças passaram no critério? O <code>final</code> somou os ganhos?</li>
-          <li>[RESULTADO] Custo: quanto tempo a mais cada mudança custa (ex.: 1280 px)?</li>
-          <li>[RESULTADO] Algum treino falhou?</li>
+        <table class="compact" style="font-size:12.5px">
+          <tr><th>Experimento</th><th style="text-align:right">mAP50-95 val</th><th style="text-align:right">Δ base</th><th style="text-align:right">Min/treino</th></tr>
+          <tr><td><code>base</code></td><td class="n">0,722 ± 0,006</td><td class="n">—</td><td class="n">2,9</td></tr>
+          <tr><td><code>img1280</code></td><td class="n hi">0,802 ± 0,004</td><td class="n hi">+0,080</td><td class="n">35,8</td></tr>
+          <tr><td><code>img960</code></td><td class="n">0,787 ± 0,003</td><td class="n">+0,065</td><td class="n">4,2</td></tr>
+          <tr><td><code>modelo_s</code></td><td class="n">0,777 ± 0,003</td><td class="n">+0,055</td><td class="n">10,9</td></tr>
+          <tr><td><code>clahe</code></td><td class="n">0,720 ± 0,006</td><td class="n">−0,002</td><td class="n">2,9</td></tr>
+          <tr><td><code>sem_mosaico</code></td><td class="n">0,715 ± 0,002</td><td class="n">−0,007</td><td class="n">3,0</td></tr>
+          <tr><td><code>so_reais</code></td><td class="n">0,702 ± 0,009</td><td class="n bad">−0,020</td><td class="n">2,5</td></tr>
+          <tr><td><code>rot5</code></td><td class="n">0,689 ± 0,012</td><td class="n bad">−0,033</td><td class="n">2,5</td></tr>
+          <tr class="total"><td><code>final</code> (2 sementes)</td><td class="n">0,821 ± 0,005</td><td class="n">+0,099</td><td class="n">113,8</td></tr>
+        </table>
+        <ul class="pts sm" style="margin-top:12px">
+          <li><b>Passaram no critério:</b> 1280 px, 960 px e YOLO26s. Sem as sintéticas, piora. Nenhum treino falhou.</li>
+          <li><b>Custo:</b> 1280 px leva 12× mais tempo; o <code>final</code>, quase 2 h por treino, ficou com 2 de 3 sementes e fora da decisão.</li>
         </ul>
       </div>
     </div>
@@ -538,15 +547,15 @@
 <section class="slide">
   <div class="body tight">
     <div class="eyebrow">4 · Busca de hiperparâmetros</div>
-    <h2>[RESULTADO] Curvas de treino do modelo oficial</h2>
+    <h2>Curvas de treino do modelo oficial (img1280, semente 0)</h2>
     <div class="rule" style="margin:13px 0 14px"></div>
-    <div class="ph" style="height:330px"><span>[RESULTADO] <code>deteccao/resultados/busca/&lt;oficial&gt;/results.png</code></span></div>
+    <img src="img/det_res_curvas.png" style="width:100%;height:340px;object-fit:contain" alt="Perdas de treino e validação e métricas por época do modelo oficial">
     <div class="split" style="grid-template-columns:1fr 1fr;margin-top:14px">
       <ul class="pts sm">
-        <li>[RESULTADO] As perdas de treino e validação caem juntas? A de validação volta a subir (overfitting)?</li>
+        <li><b>Sem overfitting:</b> as perdas de treino e de validação caem juntas até o fim.</li>
       </ul>
       <ul class="pts sm">
-        <li>[RESULTADO] Em que época ficou o <code>best.pt</code>? A parada antecipada interrompeu?</li>
+        <li><b>best.pt na época 62</b>; o mAP50-95 estabiliza perto de 0,80 e a parada antecipada encerra na época 82.</li>
       </ul>
     </div>
   </div>
@@ -558,21 +567,20 @@
 <section class="slide">
   <div class="body">
     <div class="eyebrow">5 · Baseline × modelo proposto no teste</div>
-    <h2>[RESULTADO] O modelo proposto supera o baseline?</h2>
+    <h2>O modelo proposto supera o baseline no teste</h2>
     <div class="rule"></div>
     <table>
       <tr><th>Modelo</th><th>Configuração</th><th style="text-align:right">mAP50-95 val</th><th style="text-align:right">P</th>
           <th style="text-align:right">R</th><th style="text-align:right">F1</th><th style="text-align:right">mAP50</th>
           <th style="text-align:right">mAP50-95</th><th style="text-align:right">Erro de contagem</th></tr>
-      <tr><td>Baseline</td><td>YOLO26n, 640 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-      <tr><td><b>Proposto</b></td><td>[RESULTADO]</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Baseline</td><td>YOLO26n, 640 px</td><td class="n">0,728</td><td class="n">0,942</td><td class="n">0,926</td><td class="n">0,934</td><td class="n">0,968</td><td class="n">0,731</td><td class="n">3,9 carros/foto</td></tr>
+      <tr><td><b>Proposto</b></td><td>YOLO26n, 1280 px</td><td class="n hi">0,807</td><td class="n hi">0,959</td><td class="n hi">0,972</td><td class="n hi">0,965</td><td class="n hi">0,982</td><td class="n hi">0,851</td><td class="n hi">2,3 carros/foto</td></tr>
     </table>
-    <p class="lead" style="margin-top:10px;font-size:13.5px;color:var(--muted)">Fonte: tabela “Baseline × proposto” do
-      <code>deteccao/resultados/teste/teste.md</code>. Teste: 10 fotos, 493 carros, de dias fora do treino e da validação.</p>
+    <p class="lead" style="margin-top:10px;font-size:13.5px;color:var(--muted)">Teste: 10 fotos, 493 carros, de dias fora do treino e da validação. Mesma semente (0) nos dois.</p>
     <div class="cards" style="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px">
-      <div class="card" style="padding:13px 17px"><h4>Melhor modelo</h4><p>[RESULTADO]</p></div>
-      <div class="card" style="padding:13px 17px"><h4>Validação × teste</h4><p>[RESULTADO] O mAP50-95 caiu da validação para o teste? E o mAP50?</p></div>
-      <div class="card orange" style="padding:13px 17px"><h4>O que explica a diferença</h4><p>[RESULTADO] Ex.: imagem maior ajuda os carros pequenos (ver recall por tamanho).</p></div>
+      <div class="card" style="padding:13px 17px"><h4>Melhor modelo</h4><p>O mesmo YOLO26n, só com a foto em 1280 px: +0,12 de mAP50-95 no teste.</p></div>
+      <div class="card" style="padding:13px 17px"><h4>Validação × teste</h4><p>O mAP50-95 não caiu (0,807 → 0,851): a escolha na validação não se ajustou demais a ela.</p></div>
+      <div class="card orange" style="padding:13px 17px"><h4>O que explica a diferença</h4><p>Os carros pequenos: com &lt; 16 px, o recall sobe de 0,83 para 0,94.</p></div>
     </div>
   </div>
   <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">14</div>
@@ -583,14 +591,22 @@
 <section class="slide">
   <div class="body tight">
     <div class="eyebrow">5 · Baseline × modelo proposto no teste</div>
-    <h2>[RESULTADO] Matriz de confusão e curva precisão-revocação</h2>
+    <h2>Matriz de confusão e curva precisão-revocação</h2>
     <div class="rule" style="margin:13px 0 14px"></div>
-    <div class="grid2">
-      <figure><div class="ph" style="height:360px"><span>[RESULTADO] <code>teste/graficos_best/confusion_matrix_normalized.png</code></span></div>
-        <figcaption>Carro × fundo: carros perdidos e fundo detectado como carro.</figcaption></figure>
-      <figure><div class="ph" style="height:360px"><span>[RESULTADO] <code>teste/graficos_best/BoxPR_curve.png</code>
-          (e a do baseline, em <code>teste/baseline/graficos_best/</code>)</span></div>
-        <figcaption>A área sob a curva é o mAP50.</figcaption></figure>
+    <div class="grid2" style="align-items:center">
+      <div>
+        <table style="font-size:15px">
+          <tr><th></th><th style="text-align:right">Previsto: carro</th><th style="text-align:right">Previsto: fundo</th></tr>
+          <tr><td><b>Real: carro</b> (493)</td><td class="n hi">477</td><td class="n bad">16 perdidos</td></tr>
+          <tr><td><b>Real: fundo</b></td><td class="n bad">19 falsos positivos</td><td class="n">—</td></tr>
+        </table>
+        <ul class="pts sm" style="margin-top:16px">
+          <li>Com o limiar de contagem (0,45): <b>precisão 0,962</b> e <b>recall 0,968</b>.</li>
+          <li>Com uma classe só, a matriz é carro × fundo: os erros são carros perdidos ou fundo virando carro.</li>
+        </ul>
+      </div>
+      <figure><img src="img/det_res_pr.png" style="width:100%;height:360px;object-fit:contain" alt="Curva precisão-revocação do modelo proposto no teste">
+        <figcaption>A área sob a curva é o mAP50: <b>0,982</b> (baseline: 0,968).</figcaption></figure>
     </div>
   </div>
   <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">15</div>
@@ -599,23 +615,35 @@
 
 <!-- ============ 16 · RESULTADO: CONTAGEM ============ -->
 <section class="slide">
-  <div class="body">
+  <div class="body tight">
     <div class="eyebrow">6 · Contagem e padrões de erro</div>
-    <h2>[RESULTADO] Quantos carros o modelo conta</h2>
-    <div class="rule"></div>
-    <div class="stats" style="margin-bottom:20px">
-      <div class="stat"><div class="n">—</div><div class="l">erro absoluto médio<br>(carros por foto)</div></div>
-      <div class="stat"><div class="n">—</div><div class="l">referência: sempre a<br>média do treino</div></div>
-      <div class="stat"><div class="n">—</div><div class="l">limiar de confiança<br>(escolhido na validação)</div></div>
-      <div class="stat"><div class="n">—</div><div class="l">falsos positivos /<br>carros perdidos</div></div>
+    <h2>Quantos carros o modelo conta</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="stats" style="margin-bottom:12px">
+      <div class="stat"><div class="n">2,3</div><div class="l">erro absoluto médio<br>(carros por foto)</div></div>
+      <div class="stat"><div class="n">10,3</div><div class="l">referência: sempre a<br>média do treino (39)</div></div>
+      <div class="stat"><div class="n">0,45</div><div class="l">limiar de confiança<br>(escolhido na validação)</div></div>
+      <div class="stat"><div class="n">19 / 16</div><div class="l">falsos positivos /<br>carros perdidos</div></div>
     </div>
     <div class="split" style="grid-template-columns:1.1fr .9fr">
-      <div class="ph" style="height:250px"><span>[RESULTADO] tabela por foto do <code>teste.md</code>: reais, previstos, acertos,
-        falsos positivos, perdidos</span></div>
+      <table class="compact" style="font-size:12px">
+        <tr><th>Foto</th><th style="text-align:right">Reais</th><th style="text-align:right">Previstos</th><th style="text-align:right">Falsos pos.</th><th style="text-align:right">Perdidos</th></tr>
+        <tr><td>09/09 23:46</td><td class="n">55</td><td class="n">56</td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>08/10 18:38 (a)</td><td class="n">51</td><td class="n">54</td><td class="n">3</td><td class="n">0</td></tr>
+        <tr><td>08/10 18:38 (b)</td><td class="n">39</td><td class="n">41</td><td class="n">2</td><td class="n">0</td></tr>
+        <tr><td>09/10 13:28</td><td class="n">49</td><td class="n">49</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>09/10 14:49</td><td class="n">53</td><td class="n">54</td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>14/10 15:15</td><td class="n">50</td><td class="n">44</td><td class="n">3</td><td class="n bad">9</td></tr>
+        <tr><td>14/10 18:30</td><td class="n">46</td><td class="n">52</td><td class="n bad">7</td><td class="n">1</td></tr>
+        <tr><td>20/10 08:50</td><td class="n">50</td><td class="n">49</td><td class="n">0</td><td class="n">1</td></tr>
+        <tr><td>20/10 08:51</td><td class="n">48</td><td class="n">48</td><td class="n">2</td><td class="n">2</td></tr>
+        <tr><td>20/10 09:36</td><td class="n">52</td><td class="n">49</td><td class="n">0</td><td class="n">3</td></tr>
+      </table>
       <ul class="pts sm">
-        <li>[RESULTADO] O modelo conta a mais ou a menos (erro médio com sinal)?</li>
-        <li>[RESULTADO] Em que fotos ele mais erra, e por quê?</li>
-        <li><b>Ocupação:</b> as 10 fotos do teste são de alta ocupação, então “acertar a classe” é trivial aqui.
+        <li><b>Quase sem viés:</b> erro médio com sinal de +0,3 carro por foto.</li>
+        <li><b>14/10 15:15:</b> 9 perdidos, quase todos no fundo, atrás dos globos das luminárias.</li>
+        <li><b>14/10 18:30:</b> 7 falsos positivos, a maioria carros passando na rua no fim da tarde.</li>
+        <li><b>Ocupação:</b> as 10 fotos do teste são de alta ocupação, então acertar a classe (100%) é trivial aqui.
             O que importa é o erro em número de carros.</li>
       </ul>
     </div>
@@ -628,26 +656,31 @@
 <section class="slide">
   <div class="body tight">
     <div class="eyebrow">6 · Contagem e padrões de erro</div>
-    <h2>[RESULTADO] Onde o modelo erra</h2>
+    <h2>Onde o modelo erra</h2>
     <div class="rule" style="margin:13px 0 14px"></div>
     <div class="split" style="grid-template-columns:1.15fr .85fr">
-      <figure><div class="ph" style="height:300px"><span>[RESULTADO] uma foto de <code>teste/galeria/</code>
-          (azul = acerto, vermelho = falso positivo, amarelo = perdido)</span></div></figure>
+      <figure><img class="shot" style="height:250px" src="img/det_res_galeria.jpg" alt="Foto de 14/10 com acertos em azul, falsos positivos em vermelho e perdidos em amarelo">
+        <figcaption><b>14/10 15:15, a pior foto.</b> Azul = acerto, vermelho = falso positivo, amarelo = perdido.</figcaption></figure>
       <div>
         <table style="font-size:13.5px">
           <tr><th>Tamanho do carro</th><th style="text-align:right">Carros</th><th style="text-align:right">Recall baseline</th><th style="text-align:right">Recall proposto</th></tr>
-          <tr><td>&lt; 16 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-          <tr><td>16 a 32 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-          <tr><td>≥ 32 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+          <tr><td>&lt; 16 px</td><td class="n">70</td><td class="n">0,829</td><td class="n hi">0,943</td></tr>
+          <tr><td>16 a 32 px</td><td class="n">284</td><td class="n">0,937</td><td class="n hi">0,965</td></tr>
+          <tr><td>≥ 32 px</td><td class="n">139</td><td class="n">0,986</td><td class="n">0,986</td></tr>
         </table>
-        <p class="lead" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Fonte: <code>teste.md</code> (recall por tamanho).</p>
-        <div class="ph" style="height:110px;margin-top:10px"><span>[RESULTADO] 2 a 3 recortes de <code>teste/erros/</code></span></div>
+        <p class="lead" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Lado do carro com a foto reduzida a 640 px.</p>
+        <ul class="pts sm" style="margin-top:8px">
+          <li>O ganho do 1280 px está todo nos carros pequenos.</li>
+        </ul>
       </div>
     </div>
-    <ul class="pts sm" style="margin-top:12px">
-      <li>[RESULTADO] Padrões já vistos no modelo preliminar: carros atrás dos globos, carros escuros na sombra ao fundo,
-          e carros na rua ou circulando detectados como carro (a regra diz que não contam).</li>
-    </ul>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-top:12px;align-items:center">
+      <img src="img/det_res_erros.jpg" style="width:100%;height:205px;object-fit:contain" alt="Recortes de falsos positivos e de carros perdidos">
+      <ul class="pts sm">
+        <li><b>Falsos positivos:</b> os mais confiantes são carros na rua, que a regra de anotação exclui.</li>
+        <li><b>Perdidos:</b> carros encobertos por globos, placas e postes, inclusive carros grandes.</li>
+      </ul>
+    </div>
   </div>
   <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">17</div>
     <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
@@ -749,8 +782,9 @@
       <div>
         <div class="obs">O que observamos</div>
         <ul class="pts sm">
-          <li>[RESULTADO] O modelo é satisfatório para contar carros? Erro de contagem em relação à referência.</li>
-          <li>[RESULTADO] O que mais pesou: imagem maior, modelo maior, dados?</li>
+          <li><b>Satisfatório para contar:</b> erra 2,3 carros por foto (cerca de 5%), contra 10,3 da referência.</li>
+          <li><b>O que mais pesou:</b> a resolução da entrada (carros pequenos). Modelo maior e imagens
+              sintéticas também ajudaram; CLAHE e rotação, não.</li>
           <li><b>Dados primeiro:</b> a revisão das anotações (motos como carro, carros sem caixa) corrigiu erros que
               distorciam o treino e a avaliação.</li>
         </ul>
