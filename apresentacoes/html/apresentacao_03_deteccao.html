@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Detecção e Contagem de Carros — TEC VIII</title>
+<style>
+  /* ---------- tokens ---------- */
+  :root{
+    --blue:#0F74A9;
+    --blue-dark:#08415F;
+    --blue-deep:#062F45;
+    --blue-soft:#E8F2F8;
+    --blue-line:#CCE2EF;
+    --orange:#C2620F;
+    --orange-soft:#FBEEE1;
+    --ink:#16212B;
+    --ink-2:#3D4E5C;
+    --muted:#6B7C8A;
+    --rule:#E2E8ED;
+    --surface:#FFFFFF;
+    --W:1280px;
+    --H:720px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#4a5560;font-family:"Inter","Liberation Sans",sans-serif;
+            color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  .slide{
+    position:relative;width:var(--W);height:var(--H);
+    background:var(--surface);overflow:hidden;
+    margin:26px auto;box-shadow:0 10px 34px rgba(0,0,0,.34);
+    page-break-after:always;break-after:page;
+    display:flex;flex-direction:column;
+  }
+
+  /* ---------- footer bar ---------- */
+  .bar{
+    position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--blue);
+    display:flex;align-items:center;padding:0 34px;color:#fff;
+  }
+  .bar .disc{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.95}
+  .bar .num{margin-left:auto;font-size:15px;font-weight:700;opacity:.95;padding-right:26px}
+  .bar .mark{display:flex;align-items:center;gap:12px;border-left:1.5px solid rgba(255,255,255,.45);padding-left:22px}
+  .bar .mark img{height:30px}
+  .bar .mark span{font-size:19px;font-weight:800;letter-spacing:.09em}
+
+  /* ---------- content frame ---------- */
+  .body{flex:1;padding:44px 62px 76px;display:flex;flex-direction:column;min-height:0}
+  .body.tight{padding-top:36px}
+
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+           color:var(--blue);margin-bottom:9px}
+  h2{font-size:37px;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--blue-dark)}
+  h2 .thin{font-weight:400;color:var(--muted)}
+  .sub{margin-top:9px;font-size:16.5px;color:var(--ink-2);line-height:1.45;max-width:1010px}
+  .rule{height:4px;width:74px;background:var(--blue);border-radius:3px;margin:16px 0 22px}
+
+  /* ---------- text bits ---------- */
+  ul.pts{list-style:none;display:flex;flex-direction:column;gap:13px}
+  ul.pts li{position:relative;padding-left:26px;font-size:16.5px;line-height:1.48;color:var(--ink-2)}
+  ul.pts li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;
+                    border-radius:50%;background:var(--blue)}
+  ul.pts li b{color:var(--ink);font-weight:700}
+  ul.pts.sm li{font-size:15px;gap:10px}
+
+  .lead{font-size:17.5px;line-height:1.5;color:var(--ink-2)}
+  .lead b{color:var(--ink)}
+
+  /* ---------- cards / stats ---------- */
+  .cards{display:grid;gap:18px}
+  .card{background:#F8FAFC;border:1px solid var(--rule);border-left:5px solid var(--blue);
+        border-radius:10px;padding:19px 21px}
+  .card h4{font-size:15px;font-weight:800;color:var(--blue-dark);margin-bottom:7px;
+           letter-spacing:.01em}
+  .card p{font-size:14.5px;line-height:1.48;color:var(--ink-2)}
+  .card.orange{border-left-color:var(--orange)}
+  .card.orange h4{color:#8A4509}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{background:var(--blue-soft);border-radius:11px;padding:16px 16px;text-align:center}
+  .stat .n{font-size:38px;font-weight:800;color:var(--blue-dark);line-height:1;letter-spacing:-.03em}
+  .stat .l{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);line-height:1.35}
+
+  /* ---------- images ---------- */
+  figure{margin:0}
+  .shot{width:100%;border-radius:9px;border:1px solid var(--rule);display:block;object-fit:cover}
+  figcaption{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.4}
+  figcaption b{color:var(--ink-2);font-weight:700}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px 20px}
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;flex:1;min-height:0}
+
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+     color:var(--muted);padding:0 10px 9px;border-bottom:2px solid var(--blue-line)}
+  td{padding:10px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+  tr.total td{border-bottom:none;font-weight:800;color:var(--ink);background:#F6F9FB}
+  .swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:9px;
+          vertical-align:-1px}
+
+  /* ---------- code / tree ---------- */
+  pre.code{background:var(--blue-deep);color:#D9E8F2;border-radius:10px;padding:17px 20px;
+           font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:13px;line-height:1.72;
+           overflow:hidden}
+  pre.code .c{color:#7FB6D6}
+  pre.code .k{color:#F2B279}
+  pre.tree{background:#F8FAFC;border:1px solid var(--rule);border-radius:10px;padding:18px 22px;
+           font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:13.5px;line-height:1.85;
+           color:var(--ink-2)}
+  pre.tree .d{color:var(--blue);font-weight:700}
+  pre.tree .n{color:var(--muted)}
+
+  .chip{display:inline-block;background:var(--blue-soft);color:var(--blue-dark);border-radius:999px;
+        padding:5px 13px;font-size:12.5px;font-weight:700;margin:0 7px 7px 0}
+
+  .link{color:var(--blue);font-weight:700;word-break:break-all}
+
+  /* ---------- cover ---------- */
+  .cover{background:linear-gradient(160deg,#0B5C86 0%,#0F74A9 46%,#12557A 100%);
+         color:#fff;justify-content:center;align-items:center;text-align:center;padding:0 90px}
+  .cover::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 78% 16%,rgba(255,255,255,.14),transparent 46%),
+               radial-gradient(circle at 12% 88%,rgba(255,255,255,.10),transparent 44%)}
+  .cover > *{position:relative;z-index:2}
+  .seal-badge{width:126px;height:126px;border-radius:50%;background:#fff;margin:0 auto 24px;
+               display:flex;align-items:center;justify-content:center;
+               box-shadow:0 8px 22px rgba(0,0,0,.26)}
+  .seal-badge img{width:104px;display:block}
+  .cover .course{font-size:12.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+                 opacity:.85;margin-bottom:16px}
+  .cover h1{font-size:47px;font-weight:800;line-height:1.12;letter-spacing:-.025em;max-width:960px}
+  .cover .tag{margin-top:13px;font-size:18px;font-weight:400;opacity:.9}
+  .cover .hr{width:90px;height:3px;background:rgba(255,255,255,.5);border-radius:2px;margin:26px auto}
+  .cover .prof{font-size:15.5px;opacity:.93}
+  .cover .prof b{font-weight:700}
+  .cover .team{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .cover .team span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+                    border-radius:999px;padding:7px 17px;font-size:14px;font-weight:600}
+  .cover .inst{position:absolute;bottom:34px;left:0;right:0;font-size:12.5px;letter-spacing:.09em;
+               opacity:.72;z-index:2;text-transform:uppercase;font-weight:600}
+
+  /* ---------- agenda ---------- */
+  .agenda{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;margin-top:6px}
+  .ag{display:flex;gap:15px;align-items:center;padding:13px 17px;background:#F8FAFC;
+      border:1px solid var(--rule);border-radius:10px}
+  .ag .i{width:31px;height:31px;flex:none;border-radius:8px;background:var(--blue);color:#fff;
+         display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .ag .t{font-size:15.5px;font-weight:700;color:var(--blue-dark)}
+
+  /* ---------- closing ---------- */
+  .close{background:linear-gradient(160deg,#0B5C86 0%,#0F74A9 50%,#12557A 100%);color:#fff;
+         justify-content:center;align-items:center;text-align:center;padding:0 90px}
+  .close::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.13),transparent 45%)}
+  .close > *{position:relative;z-index:2}
+  .close h1{font-size:52px;font-weight:800;letter-spacing:-.02em}
+  .close p{margin-top:14px;font-size:18px;opacity:.9}
+  .close .box{margin-top:32px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+              border-radius:13px;padding:20px 34px;font-size:14.5px;line-height:1.85}
+  .close .box b{letter-spacing:.06em;font-size:12px;text-transform:uppercase;opacity:.8}
+
+  .note{margin-top:auto;margin-bottom:20px;font-size:13px;color:var(--muted);
+        border-top:1px solid var(--rule);padding-top:12px;line-height:1.5}
+  .note b{color:var(--ink-2)}
+
+  @page{size:1280px 720px;margin:0}
+  @media print{
+    html,body{background:#fff}
+    .slide{margin:0;box-shadow:none}
+  }
+  /* ---------- extras desta apresentacao ---------- */
+  td.hi{color:var(--blue-dark);font-weight:800}
+  td.bad{color:#B3261E;font-weight:800}
+  .pill{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+  .pill.ok{background:#E3F3E6;color:#1E6B2E}
+  .pill.err{background:#FBE4E2;color:#9F2A20}
+  .obs{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+  .obs.h{color:var(--orange)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  code{font-family:"DejaVu Sans Mono","Liberation Mono",monospace;font-size:.9em;background:var(--blue-soft);
+       color:var(--blue-dark);padding:1px 5px;border-radius:4px}
+  /* ---------- extras da apresentacao de deteccao ---------- */
+  .ph{border:2px dashed var(--orange);background:var(--orange-soft);border-radius:10px;color:#8A4509;
+      display:flex;align-items:center;justify-content:center;text-align:center;padding:16px 22px;
+      font-size:14px;font-weight:700;line-height:1.5}
+  .ph code{word-break:break-all}
+  .grid2 > *, .split > *{min-width:0}
+  .flow{display:flex;align-items:stretch;gap:10px}
+  .flow .step{flex:1;background:var(--blue-soft);border-radius:10px;padding:14px 12px;text-align:center}
+  .flow .step b{display:block;font-size:15.5px;color:var(--blue-dark)}
+  .flow .step span{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-2)}
+  .flow .arrow{display:flex;align-items:center;font-size:22px;font-weight:800;color:var(--blue)}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 · CAPA ============ -->
+<section class="slide cover">
+  <div class="seal-badge"><img src="img/ufpel.png" alt="Brasão da Universidade Federal de Pelotas"></div>
+  <div class="course">Tópicos Especiais em Computação VIII</div>
+  <h1>Detecção e Contagem de Carros no Estacionamento com YOLO26</h1>
+  <div class="tag">Quantos carros, onde estão e de que cor são — Campus Anglo, UFPel</div>
+  <div class="hr"></div>
+  <div class="prof">Prof. <b>Marcelo da Silva Dias</b></div>
+  <div class="team">
+    <span>Christian Rodrigo Miritz Kringel</span>
+    <span>Henrique Colares Versiani</span>
+    <span>Vinicius Hallmann</span>
+    <span>Thiago Dias Mazzoni</span>
+  </div>
+  <div class="inst">Ciência da Computação · Engenharia da Computação · Universidade Federal de Pelotas</div>
+</section>
+
+<!-- ============ 2 · ROTEIRO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">Roteiro</div>
+    <h2>O que vamos apresentar</h2>
+    <div class="rule"></div>
+    <div class="agenda">
+      <div class="ag"><div class="i">1</div><div class="t">Contextualização do problema</div></div>
+      <div class="ag"><div class="i">2</div><div class="t">Dataset de detecção</div></div>
+      <div class="ag"><div class="i">3</div><div class="t">Metodologia</div></div>
+      <div class="ag"><div class="i">4</div><div class="t">Busca de hiperparâmetros</div></div>
+      <div class="ag"><div class="i">5</div><div class="t">Baseline × modelo proposto no teste</div></div>
+      <div class="ag"><div class="i">6</div><div class="t">Contagem e padrões de erro</div></div>
+      <div class="ag"><div class="i">7</div><div class="t">Além da detecção: a cor de cada carro</div></div>
+      <div class="ag"><div class="i">8</div><div class="t">Conclusão, limitações e melhorias</div></div>
+    </div>
+    <div class="note"><b>Em uma frase:</b> treinamos um detector de carros com fotos de celular do pátio, usamos as
+      caixas para contar os carros e estimar a ocupação, e recortamos cada carro detectado para classificar a cor.</div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">2</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 3 · CONTEXTO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">1 · Contextualização do problema</div>
+    <h2>Da classe da foto para a contagem dos carros</h2>
+    <div class="rule"></div>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <ul class="pts sm">
+        <li><b>O problema:</b> saber quanto o estacionamento do Campus Anglo está ocupado. O pátio não tem vagas
+            demarcadas, e quem chega não sabe se vai encontrar lugar.</li>
+        <li><b>Entrega anterior (classificação):</b> um rótulo por foto (alta, meio-termo ou baixa ocupação). O
+            YOLO26n-cls acertou 8 de 10 fotos, mas errou justamente no meio-termo: ele não conta, só reconhece
+            “cara de pátio cheio”.</li>
+        <li><b>Agora (detecção):</b> o modelo localiza cada carro com uma caixa. A contagem sai do número de caixas,
+            a classe de ocupação sai da contagem, e cada caixa pode ser analisada à parte.</li>
+      </ul>
+      <div class="cards" style="grid-template-columns:1fr;gap:12px">
+        <div class="card" style="padding:13px 17px"><h4>Por que detecção</h4>
+          <p>Dá um número em vez de uma faixa e deixa os erros visíveis: dá para ver quais carros o modelo
+             perdeu e o que ele confundiu com carro.</p></div>
+        <div class="card" style="padding:13px 17px"><h4>O que a detecção permite depois</h4>
+          <p>Contar carros, estimar a ocupação e recortar cada carro (ROI) para uma segunda etapa: aqui, a
+             <b>classificação da cor</b>.</p></div>
+        <div class="card orange" style="padding:13px 17px"><h4>A dificuldade</h4>
+          <p>Fotos de celular, tiradas na mão, de pontos diferentes, com até 58 carros por foto, muitos deles
+             pequenos e encobertos por postes e luminárias.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">3</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 4 · DATASET ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">2 · Dataset de detecção</div>
+    <h2>O conjunto de dados</h2>
+    <div class="rule"></div>
+    <div class="stats" style="margin-bottom:20px">
+      <div class="stat"><div class="n">44</div><div class="l">fotos reais<br>em 10 dias (07/09 a 27/11)</div></div>
+      <div class="stat"><div class="n">1.636</div><div class="l">carros anotados<br>nas fotos reais</div></div>
+      <div class="stat"><div class="n">36</div><div class="l">imagens sintéticas<br>25 inpainting + 11 IA</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">classe: <b>carro</b><br>(motos ficam de fora)</div></div>
+    </div>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <ul class="pts sm">
+        <li><b>Aquisição:</b> fotos de celular tiradas de pontos diferentes ao redor do pátio, de 1280×720 a
+            4032×3024 px, com sol, céu encoberto e fim de tarde.</li>
+        <li><b>Anotação:</b> caixas no CVAT, exportadas para o formato da YOLO. Caminhonetes e SUVs contam como carro.</li>
+        <li><b>Sintéticas:</b> carros apagados de fotos reais com inpainting (LaMa) ou removidos com IA, para ter
+            exemplos com menos carros. Entram só no treino, e só quando a foto de origem também está no treino.</li>
+      </ul>
+      <div class="cards" style="grid-template-columns:1fr;gap:12px">
+        <div class="card" style="padding:13px 17px"><h4>Por que uma classe só</h4>
+          <p>As 32 motos anotadas são poucas e aparecem em só dois dias: não haveria como treinar e avaliar essa
+             classe com fotos independentes. Elas ficam de fora do treino e da avaliação.</p></div>
+        <div class="card orange" style="padding:13px 17px"><h4>Regra de anotação</h4>
+          <p>Conta todo carro <b>estacionado</b> no pátio, inclusive na borda direita. Carros na rua e carros
+             circulando pelo pátio <b>não</b> contam.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">4</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 5 · EXEMPLOS ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">2 · Dataset de detecção</div>
+    <h2>Exemplos de imagens anotadas</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="grid4" style="flex:1;min-height:0">
+      <figure><img class="shot" style="height:218px" src="img/det_ex_nublado.jpg" alt="Foto de 15/09 com as caixas dos carros">
+        <figcaption><b>15/09, céu encoberto (treino).</b> 35 carros, inclusive os da borda direita.</figcaption></figure>
+      <figure><img class="shot" style="height:218px" src="img/det_ex_sol.jpg" alt="Foto de 26/11 com sol forte e as caixas">
+        <figcaption><b>26/11, sol forte (validação).</b> Grande angular: carros do fundo com poucos pixels.</figcaption></figure>
+      <figure><img class="shot" style="height:218px" src="img/det_ex_oclusao.jpg" alt="Foto de 14/10 com globos das luminárias na frente dos carros">
+        <figcaption><b>14/10 (teste).</b> Globos das luminárias e postes na frente dos carros.</figcaption></figure>
+      <figure><img class="shot" style="height:218px" src="img/det_ex_vazio.jpg" alt="Foto de 27/11 com poucos carros">
+        <figcaption><b>27/11, pátio quase vazio (validação).</b> Uma das poucas fotos reais de baixa ocupação.</figcaption></figure>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">5</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 6 · DIFICULDADES ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">2 · Dataset de detecção</div>
+    <h2>Principais dificuldades nos dados</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="grid3">
+      <figure><img class="shot" style="height:170px" src="img/det_dif_pequenos.jpg" alt="Carros pequenos ao fundo">
+        <figcaption><b>Carros pequenos.</b> Com a foto em 640 px, o lado mediano de um carro é de 25 a 28 px.</figcaption></figure>
+      <figure><img class="shot" style="height:170px" src="img/det_dif_oclusao.jpg" alt="Carros atrás dos globos das luminárias">
+        <figcaption><b>Oclusão.</b> Globos, postes e outros carros cobrem parte de muitos veículos.</figcaption></figure>
+      <figure><img class="shot" style="height:170px" src="img/det_dif_reflexo.jpg" alt="Carros com reflexo do sol">
+        <figcaption><b>Luz.</b> Reflexo do sol, sombras fortes e fotos no fim da tarde.</figcaption></figure>
+    </div>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-top:16px">
+      <ul class="pts sm">
+        <li><b>Objetos pequenos:</b> de 59% a 72% das caixas têm menos de 32 px (a faixa de “pequenos” do COCO).
+            Validação e teste têm 14% a 15% de carros com menos de 16 px; o treino, só 2%.</li>
+        <li><b>Muitos objetos por foto:</b> até 58 carros, encostados uns nos outros e com caixas sobrepostas.</li>
+      </ul>
+      <ul class="pts sm">
+        <li><b>Pontos de vista variados:</b> as fotos são tiradas na mão, de lugares diferentes, com câmeras e
+            resoluções diferentes.</li>
+        <li><b>Carros que não contam</b> (rua, circulando) são idênticos aos que contam: o modelo precisa
+            aprender pelo contexto.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">6</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 7 · REVISÃO ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">2 · Dataset de detecção</div>
+    <h2>Revisão das anotações antes do treino final</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="grid2">
+      <figure><img class="shot" style="height:200px" src="img/det_rev_motos.jpg" alt="Fileira de motos que estavam anotadas como carro">
+        <figcaption><span class="pill err">ERRO</span> <b>Motos anotadas como carro</b> (laranja, já corrigidas
+          para moto). O modelo acertava ao ignorá-las, e a anotação contava como carro perdido.</figcaption></figure>
+      <figure><img class="shot" style="height:200px" src="img/det_rev_faltando.jpg" alt="Carros da borda direita que não tinham caixa">
+        <figcaption><span class="pill err">ERRO</span> <b>Carros estacionados sem caixa</b> (laranja = caixa nova).
+          No treino, o modelo aprendia que esses carros são fundo.</figcaption></figure>
+    </div>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-top:14px">
+      <ul class="pts sm">
+        <li><b>Como achamos:</b> um primeiro modelo rodou em todas as fotos, e cada discordância forte com a
+            anotação foi conferida na imagem.</li>
+        <li><b>Depois, uma revisão manual de todas as fotos</b> com a mesma regra (carro estacionado conta;
+            na rua ou circulando, não).</li>
+      </ul>
+      <table style="font-size:13.5px">
+        <tr><th>Correção</th><th style="text-align:right">Caixas</th></tr>
+        <tr><td>motos que estavam como carro</td><td class="n">15</td></tr>
+        <tr><td>carros estacionados sem caixa</td><td class="n">+85</td></tr>
+        <tr><td>caixas em carro na rua, circulando ou minúsculas</td><td class="n">−16</td></tr>
+        <tr><td>caixas largas demais, ajustadas ao carro</td><td class="n">3</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">7</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 8 · DIVISÃO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">2 · Dataset de detecção</div>
+    <h2>Divisão por dia: treino, validação e teste</h2>
+    <div class="rule"></div>
+    <table>
+      <tr><th>Conjunto</th><th>Dias</th><th style="text-align:right">Fotos reais</th><th style="text-align:right">Sintéticas</th>
+          <th style="text-align:right">Carros</th><th style="text-align:right">Carros por foto</th><th style="text-align:right">Ocupação baixa / meio / alta</th></tr>
+      <tr><td>Treino</td><td>15/09, 25/11</td><td class="n">21</td><td class="n">29</td><td class="n">818 (50%)</td><td class="n">39,0 (14 a 56)</td><td class="n">1 / 9 / 11</td></tr>
+      <tr><td>Validação</td><td>07/09, 26/11, 27/11</td><td class="n">13</td><td class="n">0</td><td class="n">325 (20%)</td><td class="n">25,0 (4 a 58)</td><td class="n">8 / 0 / 5</td></tr>
+      <tr><td>Teste</td><td>09/09, 08/10, 09/10, 14/10, 20/10</td><td class="n">10</td><td class="n">0</td><td class="n">493 (30%)</td><td class="n">49,3 (39 a 55)</td><td class="n bad">0 / 0 / 10</td></tr>
+      <tr class="total"><td>Total</td><td>10 dias</td><td class="n">44</td><td class="n">29</td><td class="n">1.636</td><td class="n"></td><td class="n"></td></tr>
+    </table>
+    <div class="cards" style="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:20px">
+      <div class="card" style="padding:13px 17px"><h4>Por que por dia</h4>
+        <p>Na detecção a unidade é o carro: o mesmo carro na mesma vaga, fotografado minutos depois, cairia no
+           treino e no teste. Dividindo por dia, isso não acontece.</p></div>
+      <div class="card" style="padding:13px 17px"><h4>50 / 20 / 30 em carros</h4>
+        <p>O script testa todas as 3¹⁰ formas de distribuir os 10 dias e fica com a mais próxima de 50/20/30,
+           contando carros, porque as métricas são por caixa.</p></div>
+      <div class="card orange" style="padding:13px 17px"><h4>Limitações da divisão</h4>
+        <p>O treino é quase todo de uma manhã (15/09). O teste é todo de alta ocupação, então a classe de
+           ocupação não é avaliável nele: avaliamos o erro da contagem.</p></div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">8</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 9 · PRÉ-PROCESSAMENTO E CONFIGURAÇÃO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">3 · Metodologia</div>
+    <h2>Pré-processamento, aumento de dados e treinamento</h2>
+    <div class="rule" style="margin:13px 0 16px"></div>
+    <div class="split" style="grid-template-columns:.85fr 1.15fr;gap:30px">
+      <div>
+        <pre class="code"><span class="k">model</span>     yolo26n.pt <span class="c"># pré-treinado no COCO</span>
+<span class="k">imgsz</span>     640        <span class="c"># base (busca: 960, 1280)</span>
+<span class="k">epochs</span>    100
+<span class="k">patience</span>  20         <span class="c"># parada antecipada</span>
+<span class="k">batch</span>     16         <span class="c"># 8 nas imagens maiores</span>
+<span class="k">optimizer</span> SGD        <span class="c"># lr0 = 0,01</span>
+<span class="k">seed</span>      0, 1, 2    <span class="c"># 3 treinos por config.</span>
+<span class="k">deterministic</span> True</pre>
+        <p class="lead" style="margin-top:12px;font-size:14px">É a configuração do manual de detecção da disciplina, com o
+          otimizador fixo. Com <code>optimizer=auto</code>, a YOLO escolhia AdamW, e numa primeira rodada
+          dois treinos divergiram (perda NaN, melhor peso na 1ª época).</p>
+      </div>
+      <div>
+        <div class="obs">Pré-processamento</div>
+        <ul class="pts sm" style="margin-bottom:14px">
+          <li><b>Rótulos limpos:</b> uma classe; caixas duplicadas (IoU &gt; 0,9) e minúsculas (&lt; 4 px) saem.</li>
+          <li><b>Redimensionamento</b> para o tamanho de entrada, mantendo a proporção.</li>
+          <li><b>CLAHE</b> (equalização adaptativa no canal L do LAB) testado como experimento, para a variação de luz.</li>
+        </ul>
+        <div class="obs">Aumento de dados</div>
+        <ul class="pts sm">
+          <li><b>Padrões da YOLO:</b> mosaico, espelhamento horizontal, escala ±50%, translação, variação de matiz,
+              saturação e brilho.</li>
+          <li><b>Testados na busca:</b> rotação de ±5° (fotos tortas) e treino sem mosaico (o mosaico encolhe carros já pequenos).</li>
+          <li><b>Imagens sintéticas</b> como aumento para a ocupação baixa; o experimento <code>so_reais</code> mede se ajudam.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">9</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 10 · BUSCA: PROTOCOLO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">3 · Metodologia</div>
+    <h2>Busca e seleção de hiperparâmetros</h2>
+    <div class="rule"></div>
+    <div class="split" style="grid-template-columns:1.1fr .9fr">
+      <table style="font-size:14px">
+        <tr><th>Experimento</th><th>O que muda em relação à base</th><th>Por quê</th></tr>
+        <tr><td><code>base</code></td><td>nada (baseline)</td><td>referência</td></tr>
+        <tr><td><code>img960</code>, <code>img1280</code></td><td>entrada com 960 e 1280 px</td><td>carros pequenos</td></tr>
+        <tr><td><code>modelo_s</code></td><td>YOLO26s no lugar do YOLO26n</td><td>mais capacidade</td></tr>
+        <tr><td><code>rot5</code></td><td>rotação de ±5°</td><td>fotos tortas</td></tr>
+        <tr><td><code>sem_mosaico</code></td><td>mosaico desligado</td><td>o mosaico encolhe os carros</td></tr>
+        <tr><td><code>clahe</code></td><td>CLAHE em todas as imagens</td><td>variação de luz</td></tr>
+        <tr><td><code>so_reais</code></td><td>treino sem as sintéticas</td><td>as sintéticas ajudam?</td></tr>
+        <tr class="total"><td><code>final</code></td><td colspan="2">as mudanças vencedoras, treinadas juntas</td></tr>
+      </table>
+      <ul class="pts sm">
+        <li><b>Uma mudança por vez</b>, mesma divisão, mesmas sementes, mesmas épocas (protocolo da aula).</li>
+        <li><b>3 sementes por experimento:</b> com 50 imagens de treino, o mesmo treino com outra semente já dá outra nota.</li>
+        <li><b>Critério:</b> uma mudança só conta se superar a base por mais que o maior desvio-padrão entre as
+            sementes dos dois. A melhor de cada dimensão entra no <code>final</code>.</li>
+        <li><b>Treino que diverge</b> (melhor peso na 1ª época ou perda NaN) fica fora da média.</li>
+        <li><b>Modelo oficial:</b> o maior mAP50-95 médio na <b>validação</b>. O teste não participa de nenhuma escolha.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">10</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 11 · AVALIAÇÃO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">3 · Metodologia</div>
+    <h2>Como avaliamos</h2>
+    <div class="rule"></div>
+    <div class="cards" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card"><h4>Detecção</h4>
+        <p>Precisão, recall, F1, mAP50 e <b>mAP50-95</b> (a métrica principal), matriz de confusão (carro × fundo) e
+           curvas PR e F1, no teste, uma vez só, depois de toda a busca.</p></div>
+      <div class="card"><h4>Baseline × proposto</h4>
+        <p>A base da busca (YOLO26n, 640 px) e o modelo oficial passam pelo mesmo teste. O baseline só é medido
+           para a comparação.</p></div>
+      <div class="card"><h4>Contagem</h4>
+        <p>O limiar de confiança que melhor acerta a contagem é escolhido na <b>validação</b>. No teste, cada caixa
+           prevista é casada com uma real (IoU ≥ 0,5): acertos, falsos positivos e carros perdidos. Referência:
+           chutar sempre a média do treino.</p></div>
+      <div class="card"><h4>Padrões de erro</h4>
+        <p>Com uma classe só, “qual classe é mais difícil” vira “quais carros”: o recall é separado pelo tamanho do
+           carro (&lt; 16, 16 a 32 e ≥ 32 px), e os erros mais confiantes são recortados para análise.</p></div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">11</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 12 · RESULTADO: BUSCA ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">4 · Busca de hiperparâmetros</div>
+    <h2>[RESULTADO] Qual mudança ajudou</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="split" style="grid-template-columns:1.1fr .9fr">
+      <div class="ph" style="height:440px"><span>[RESULTADO] gráfico <code>deteccao/resultados/busca.png</code>
+        (média e desvio de cada experimento na validação)</span></div>
+      <div>
+        <div class="ph" style="height:200px;margin-bottom:14px"><span>[RESULTADO] tabela resumida de <code>busca.md</code>:
+          experimento, mAP50-95 val (média ± dp), diferença para a base, decisão, minutos por treino</span></div>
+        <ul class="pts sm">
+          <li>[RESULTADO] Quais mudanças passaram no critério? O <code>final</code> somou os ganhos?</li>
+          <li>[RESULTADO] Custo: quanto tempo a mais cada mudança custa (ex.: 1280 px)?</li>
+          <li>[RESULTADO] Algum treino falhou?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">12</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 13 · RESULTADO: CURVAS ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">4 · Busca de hiperparâmetros</div>
+    <h2>[RESULTADO] Curvas de treino do modelo oficial</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="ph" style="height:330px"><span>[RESULTADO] <code>deteccao/resultados/busca/&lt;oficial&gt;/results.png</code></span></div>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-top:14px">
+      <ul class="pts sm">
+        <li>[RESULTADO] As perdas de treino e validação caem juntas? A de validação volta a subir (overfitting)?</li>
+      </ul>
+      <ul class="pts sm">
+        <li>[RESULTADO] Em que época ficou o <code>best.pt</code>? A parada antecipada interrompeu?</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">13</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 14 · RESULTADO: BASELINE × PROPOSTO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">5 · Baseline × modelo proposto no teste</div>
+    <h2>[RESULTADO] O modelo proposto supera o baseline?</h2>
+    <div class="rule"></div>
+    <table>
+      <tr><th>Modelo</th><th>Configuração</th><th style="text-align:right">mAP50-95 val</th><th style="text-align:right">P</th>
+          <th style="text-align:right">R</th><th style="text-align:right">F1</th><th style="text-align:right">mAP50</th>
+          <th style="text-align:right">mAP50-95</th><th style="text-align:right">Erro de contagem</th></tr>
+      <tr><td>Baseline</td><td>YOLO26n, 640 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td><b>Proposto</b></td><td>[RESULTADO]</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+    </table>
+    <p class="lead" style="margin-top:10px;font-size:13.5px;color:var(--muted)">Fonte: tabela “Baseline × proposto” do
+      <code>deteccao/resultados/teste/teste.md</code>. Teste: 10 fotos, 493 carros, de dias fora do treino e da validação.</p>
+    <div class="cards" style="grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px">
+      <div class="card" style="padding:13px 17px"><h4>Melhor modelo</h4><p>[RESULTADO]</p></div>
+      <div class="card" style="padding:13px 17px"><h4>Validação × teste</h4><p>[RESULTADO] O mAP50-95 caiu da validação para o teste? E o mAP50?</p></div>
+      <div class="card orange" style="padding:13px 17px"><h4>O que explica a diferença</h4><p>[RESULTADO] Ex.: imagem maior ajuda os carros pequenos (ver recall por tamanho).</p></div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">14</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 15 · RESULTADO: MATRIZ E CURVA PR ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">5 · Baseline × modelo proposto no teste</div>
+    <h2>[RESULTADO] Matriz de confusão e curva precisão-revocação</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="grid2">
+      <figure><div class="ph" style="height:360px"><span>[RESULTADO] <code>teste/graficos_best/confusion_matrix_normalized.png</code></span></div>
+        <figcaption>Carro × fundo: carros perdidos e fundo detectado como carro.</figcaption></figure>
+      <figure><div class="ph" style="height:360px"><span>[RESULTADO] <code>teste/graficos_best/BoxPR_curve.png</code>
+          (e a do baseline, em <code>teste/baseline/graficos_best/</code>)</span></div>
+        <figcaption>A área sob a curva é o mAP50.</figcaption></figure>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">15</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 16 · RESULTADO: CONTAGEM ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">6 · Contagem e padrões de erro</div>
+    <h2>[RESULTADO] Quantos carros o modelo conta</h2>
+    <div class="rule"></div>
+    <div class="stats" style="margin-bottom:20px">
+      <div class="stat"><div class="n">—</div><div class="l">erro absoluto médio<br>(carros por foto)</div></div>
+      <div class="stat"><div class="n">—</div><div class="l">referência: sempre a<br>média do treino</div></div>
+      <div class="stat"><div class="n">—</div><div class="l">limiar de confiança<br>(escolhido na validação)</div></div>
+      <div class="stat"><div class="n">—</div><div class="l">falsos positivos /<br>carros perdidos</div></div>
+    </div>
+    <div class="split" style="grid-template-columns:1.1fr .9fr">
+      <div class="ph" style="height:250px"><span>[RESULTADO] tabela por foto do <code>teste.md</code>: reais, previstos, acertos,
+        falsos positivos, perdidos</span></div>
+      <ul class="pts sm">
+        <li>[RESULTADO] O modelo conta a mais ou a menos (erro médio com sinal)?</li>
+        <li>[RESULTADO] Em que fotos ele mais erra, e por quê?</li>
+        <li><b>Ocupação:</b> as 10 fotos do teste são de alta ocupação, então “acertar a classe” é trivial aqui.
+            O que importa é o erro em número de carros.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">16</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 17 · RESULTADO: ERROS ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">6 · Contagem e padrões de erro</div>
+    <h2>[RESULTADO] Onde o modelo erra</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="split" style="grid-template-columns:1.15fr .85fr">
+      <figure><div class="ph" style="height:300px"><span>[RESULTADO] uma foto de <code>teste/galeria/</code>
+          (azul = acerto, vermelho = falso positivo, amarelo = perdido)</span></div></figure>
+      <div>
+        <table style="font-size:13.5px">
+          <tr><th>Tamanho do carro</th><th style="text-align:right">Carros</th><th style="text-align:right">Recall baseline</th><th style="text-align:right">Recall proposto</th></tr>
+          <tr><td>&lt; 16 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+          <tr><td>16 a 32 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+          <tr><td>≥ 32 px</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        </table>
+        <p class="lead" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Fonte: <code>teste.md</code> (recall por tamanho).</p>
+        <div class="ph" style="height:110px;margin-top:10px"><span>[RESULTADO] 2 a 3 recortes de <code>teste/erros/</code></span></div>
+      </div>
+    </div>
+    <ul class="pts sm" style="margin-top:12px">
+      <li>[RESULTADO] Padrões já vistos no modelo preliminar: carros atrás dos globos, carros escuros na sombra ao fundo,
+          e carros na rua ou circulando detectados como carro (a regra diz que não contam).</li>
+    </ul>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">17</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 18 · CORES: MÉTODO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">7 · Além da detecção</div>
+    <h2>Cada carro detectado vira um recorte, e o recorte ganha uma cor</h2>
+    <div class="rule"></div>
+    <div class="flow">
+      <div class="step"><b>Foto</b><span>do pátio</span></div><div class="arrow">→</div>
+      <div class="step"><b>Detector</b><span>caixas dos carros</span></div><div class="arrow">→</div>
+      <div class="step"><b>Recorte (ROI)</b><span>miolo da caixa</span></div><div class="arrow">→</div>
+      <div class="step"><b>Cor</b><span>pixels em HSV</span></div><div class="arrow">→</div>
+      <div class="step"><b>Resultado</b><span>cores por foto</span></div>
+    </div>
+    <div class="split" style="grid-template-columns:1fr 1fr;margin-top:22px">
+      <ul class="pts sm">
+        <li><b>Classes:</b> branco, prata/cinza, preto, vermelho, azul e outra.</li>
+        <li><b>Regra:</b> se há pixels saturados suficientes, a cor é o matiz mais comum (vermelho, azul ou outra);
+            se não, o brilho separa branco, prata/cinza e preto.</li>
+        <li><b>Miolo da caixa:</b> só o centro, para tirar o chão e os carros vizinhos.</li>
+        <li><b>Balanço de branco por foto</b> (gray-world), contra a dominante azulada do céu.</li>
+      </ul>
+      <div class="cards" style="grid-template-columns:1fr;gap:12px">
+        <div class="card" style="padding:13px 17px"><h4>Sem treino, mas com avaliação</h4>
+          <p>250 carros rotulados à mão: 100 de fotos de treino e validação (<b>ajuste</b> dos limiares, por busca em grade)
+             e 150 de fotos do teste (<b>avaliação</b>, uma vez). A avaliação usa as caixas anotadas, para medir só a cor.</p></div>
+        <div class="card orange" style="padding:13px 17px"><h4>Por que é difícil</h4>
+          <p>O céu reflete na lataria, a sombra escurece o branco e o sol clareia o preto; os carros do fundo têm poucos pixels.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">18</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 19 · CORES: RESULTADO ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">7 · Além da detecção</div>
+    <h2>72% de acerto na cor, contra 38% do chute</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <div class="split" style="grid-template-columns:.8fr 1.2fr">
+      <figure><img src="img/det_cor_matriz.png" style="width:100%;height:360px;object-fit:contain" alt="Matriz de confusão das cores no teste">
+        <figcaption><b>148 carros do teste.</b> Linhas = cor real, colunas = prevista.</figcaption></figure>
+      <div>
+        <table style="font-size:13.5px">
+          <tr><th>Cor</th><th style="text-align:right">Carros</th><th style="text-align:right">Acurácia</th></tr>
+          <tr><td><span class="swatch" style="background:#DC2828"></span>vermelho</td><td class="n">20</td><td class="n hi">0,95</td></tr>
+          <tr><td><span class="swatch" style="background:#A0A0A0"></span>prata/cinza</td><td class="n">56</td><td class="n hi">0,86</td></tr>
+          <tr><td><span class="swatch" style="background:#141414"></span>preto</td><td class="n">38</td><td class="n">0,58</td></tr>
+          <tr><td><span class="swatch" style="background:#F5F5F5;border:1px solid #999"></span>branco</td><td class="n">24</td><td class="n">0,58</td></tr>
+          <tr><td><span class="swatch" style="background:#1E6EDC"></span>azul / outra</td><td class="n">10</td><td class="n">0,30</td></tr>
+          <tr class="total"><td>Total</td><td class="n">148</td><td class="n">0,72</td></tr>
+        </table>
+        <ul class="pts sm" style="margin-top:14px">
+          <li><b>Erro dominante:</b> preto e branco viram prata/cinza (15 de 38 e 9 de 24): reflexo e sombra mudam o brilho.</li>
+          <li><b>Referência:</b> chutar sempre “prata/cinza” (a cor mais comum) acerta 38%.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-bottom:8px"><b>[CONFERIR]</b> rótulos de cor ainda em conferência pelo grupo; os números podem mudar um pouco.</div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">19</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 20 · CORES: APLICAÇÃO ============ -->
+<section class="slide">
+  <div class="body tight">
+    <div class="eyebrow">7 · Além da detecção</div>
+    <h2>Aplicação: as cores dos carros detectados</h2>
+    <div class="rule" style="margin:13px 0 14px"></div>
+    <figure><img class="shot" style="height:235px" src="img/det_cor_galeria.jpg" alt="Foto do teste com cada carro detectado na cor encontrada">
+      <figcaption><b>14/10 (teste).</b> Cada caixa tem a cor encontrada para o carro.</figcaption></figure>
+    <div class="split" style="grid-template-columns:.9fr 1.1fr;margin-top:10px;align-items:center">
+      <img src="img/det_cor_distribuicao.png" style="width:100%;height:170px;object-fit:contain" alt="Distribuição das cores dos carros detectados no teste">
+      <ul class="pts sm">
+        <li><b>507 carros detectados</b> nas 10 fotos do teste: 47% prata/cinza, 21% pretos, 15% vermelhos, 14% brancos.</li>
+        <li>A mesma etapa serve para qualquer análise por carro: tamanho, posição, tempo parado.</li>
+      </ul>
+    </div>
+    <div class="note" style="margin-bottom:8px"><b>[RESULTADO]</b> refazer com o modelo final do treino novo (<code>6_cores.py</code>).</div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">20</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 21 · CONCLUSÃO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">8 · Conclusão</div>
+    <h2>Limitações e melhorias futuras</h2>
+    <div class="rule"></div>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div>
+        <div class="obs">O que observamos</div>
+        <ul class="pts sm">
+          <li>[RESULTADO] O modelo é satisfatório para contar carros? Erro de contagem em relação à referência.</li>
+          <li>[RESULTADO] O que mais pesou: imagem maior, modelo maior, dados?</li>
+          <li><b>Dados primeiro:</b> a revisão das anotações (motos como carro, carros sem caixa) corrigiu erros que
+              distorciam o treino e a avaliação.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="obs h">Limitações e o que faríamos</div>
+        <ul class="pts sm">
+          <li><b>Treino quase todo de uma manhã:</b> mais dias, horários e pontos de vista.</li>
+          <li><b>Carros na rua ou circulando</b> são detectados: uma máscara da área do pátio (com uma câmera fixa,
+              desenhada uma vez) os removeria.</li>
+          <li><b>Teste só de alta ocupação:</b> fotos de pátio vazio para avaliar a ocupação de verdade.</li>
+          <li><b>Carros pequenos e encobertos:</b> inferência em fatias (SAHI) ou entrada maior.</li>
+          <li><b>Cor:</b> trocar os limiares por um classificador treinado nos recortes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">21</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 22 · ENCERRAMENTO ============ -->
+<section class="slide close">
+  <div class="seal-badge" style="width:96px;height:96px;margin-bottom:26px">
+    <img src="img/ufpel.png" style="width:78px" alt="Brasão da UFPel">
+  </div>
+  <h1>Obrigado!</h1>
+  <p>Detecção e contagem de carros no estacionamento — Campus Anglo</p>
+  <div class="box">
+    <b>Código e dataset</b><br>
+    github.com/ChristianKringel/tec-viii
+  </div>
+  <div style="margin-top:30px;font-size:14.5px;opacity:.88;line-height:1.7">
+    Christian Rodrigo Miritz Kringel · Henrique Colares Versiani<br>
+    Vinicius Hallmann · Thiago Dias Mazzoni
+  </div>
+</section>
+
+</body>
+</html>
