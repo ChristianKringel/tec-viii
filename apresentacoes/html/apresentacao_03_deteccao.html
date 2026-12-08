@@ -256,14 +256,12 @@
       </ul>
       <div class="cards" style="grid-template-columns:1fr;gap:12px">
         <div class="card" style="padding:13px 17px"><h4>Por que detecção</h4>
-          <p>Dá um número em vez de uma faixa e deixa os erros visíveis: dá para ver quais carros o modelo
-             perdeu e o que ele confundiu com carro.</p></div>
+          <p>Dá um número em vez de uma faixa e deixa os erros visíveis</p></div>
         <div class="card" style="padding:13px 17px"><h4>O que a detecção permite depois</h4>
-          <p>Contar carros, estimar a ocupação e recortar cada carro (ROI) para uma segunda etapa: aqui, a
-             <b>classificação da cor</b>.</p></div>
+          <p>Contar carros, estimar a ocupação e recortar cada carro (ROI);
+          <p>Classificação da cor.</p></p></div>
         <div class="card orange" style="padding:13px 17px"><h4>A dificuldade</h4>
-          <p>Fotos de celular, tiradas na mão, de pontos diferentes, com até 58 carros por foto, muitos deles
-             pequenos e encobertos por postes e luminárias.</p></div>
+          <p>Fotos de celular, tiradas na mão, de pontos diferentes, com carros pequenos e encobertos por postes e luminárias.</p></div>
       </div>
     </div>
   </div>
@@ -278,23 +276,20 @@
     <h2>O conjunto de dados</h2>
     <div class="rule"></div>
     <div class="stats" style="margin-bottom:20px">
-      <div class="stat"><div class="n">44</div><div class="l">fotos reais<br>em 10 dias (07/09 a 27/11)</div></div>
-      <div class="stat"><div class="n">1.636</div><div class="l">carros anotados<br>nas fotos reais</div></div>
+      <div class="stat"><div class="n">44</div><div class="l">Fotos reais<br></div></div>
+      <div class="stat"><div class="n">1.636</div><div class="l">Carros anotados<br>nas fotos reais</div></div>
+      #FALAR AQUI O NUMERO TOTAL DE CARROS ANOTADOS, EM TODAS AS IMAGENS
       <div class="stat"><div class="n">36</div><div class="l">imagens sintéticas<br>25 inpainting + 11 IA</div></div>
-      <div class="stat"><div class="n">1</div><div class="l">classe: <b>carro</b><br>(motos ficam de fora)</div></div>
+      <div class="stat"><div class="n">Classe: Carro</div><div class="l"></div></div>
     </div>
     <div class="split" style="grid-template-columns:1fr 1fr">
       <ul class="pts sm">
-        <li><b>Aquisição:</b> fotos de celular tiradas de pontos diferentes ao redor do pátio, de 1280×720 a
-            4032×3024 px, com sol, céu encoberto e fim de tarde.</li>
-        <li><b>Anotação:</b> caixas no CVAT, exportadas para o formato da YOLO. Caminhonetes e SUVs contam como carro.</li>
+        <li><b>Aquisição:</b> fotos de celular tiradas de pontos diferentes ao redor do pátio, com sol, céu encoberto, fim de tarde, nublado...</li>
+        <li><b>Anotação:</b> caixas no CVAT, exportadas para o formato da YOLO.</li>
         <li><b>Sintéticas:</b> carros apagados de fotos reais com inpainting (LaMa) ou removidos com IA, para ter
             exemplos com menos carros. Entram só no treino, e só quando a foto de origem também está no treino.</li>
       </ul>
       <div class="cards" style="grid-template-columns:1fr;gap:12px">
-        <div class="card" style="padding:13px 17px"><h4>Por que uma classe só</h4>
-          <p>As 32 motos anotadas são poucas e aparecem em só dois dias: não haveria como treinar e avaliar essa
-             classe com fotos independentes. Elas ficam de fora do treino e da avaliação.</p></div>
         <div class="card orange" style="padding:13px 17px"><h4>Regra de anotação</h4>
           <p>Conta todo carro <b>estacionado</b> no pátio, inclusive na borda direita. Carros na rua e carros
              circulando pelo pátio <b>não</b> contam.</p></div>
@@ -313,13 +308,13 @@
     <div class="rule" style="margin:13px 0 14px"></div>
     <div class="grid4" style="flex:1;min-height:0">
       <figure><img class="shot" style="height:218px" src="img/det_ex_nublado.jpg" alt="Foto de 15/09 com as caixas dos carros">
-        <figcaption><b>15/09, céu encoberto (treino).</b> 35 carros, inclusive os da borda direita.</figcaption></figure>
+        <figcaption><b>15/09, céu encoberto (treino).</b> 35 carros.</figcaption></figure>
       <figure><img class="shot" style="height:218px" src="img/det_ex_sol.jpg" alt="Foto de 26/11 com sol forte e as caixas">
-        <figcaption><b>26/11, sol forte (validação).</b> Grande angular: carros do fundo com poucos pixels.</figcaption></figure>
+        <figcaption><b>26/11, sol forte (validação).</b> </figcaption></figure>
       <figure><img class="shot" style="height:218px" src="img/det_ex_oclusao.jpg" alt="Foto de 14/10 com globos das luminárias na frente dos carros">
-        <figcaption><b>14/10 (teste).</b> Globos das luminárias e postes na frente dos carros.</figcaption></figure>
+        <figcaption><b>14/10 (teste).</b></figcaption></figure>
       <figure><img class="shot" style="height:218px" src="img/det_ex_vazio.jpg" alt="Foto de 27/11 com poucos carros">
-        <figcaption><b>27/11, pátio quase vazio (validação).</b> Uma das poucas fotos reais de baixa ocupação.</figcaption></figure>
+        <figcaption><b>27/11, pátio quase vazio (validação).</b></figcaption></figure>
     </div>
   </div>
   <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">5</div>
@@ -334,7 +329,7 @@
     <div class="rule" style="margin:13px 0 14px"></div>
     <div class="grid3">
       <figure><img class="shot" style="height:170px" src="img/det_dif_pequenos.jpg" alt="Carros pequenos ao fundo">
-        <figcaption><b>Carros pequenos.</b> Com a foto em 640 px, o lado mediano de um carro é de 25 a 28 px.</figcaption></figure>
+        <figcaption><b>Carros pequenos.</b></figcaption></figure>
       <figure><img class="shot" style="height:170px" src="img/det_dif_oclusao.jpg" alt="Carros atrás dos globos das luminárias">
         <figcaption><b>Oclusão.</b> Globos, postes e outros carros cobrem parte de muitos veículos.</figcaption></figure>
       <figure><img class="shot" style="height:170px" src="img/det_dif_reflexo.jpg" alt="Carros com reflexo do sol">
@@ -342,8 +337,6 @@
     </div>
     <div class="split" style="grid-template-columns:1fr 1fr;margin-top:16px">
       <ul class="pts sm">
-        <li><b>Objetos pequenos:</b> de 59% a 72% das caixas têm menos de 32 px (a faixa de “pequenos” do COCO).
-            Validação e teste têm 14% a 15% de carros com menos de 16 px; o treino, só 2%.</li>
         <li><b>Muitos objetos por foto:</b> até 58 carros, encostados uns nos outros e com caixas sobrepostas.</li>
       </ul>
       <ul class="pts sm">
@@ -366,18 +359,16 @@
     <div class="rule" style="margin:13px 0 14px"></div>
     <div class="grid2">
       <figure><img class="shot" style="height:200px" src="img/det_rev_motos.jpg" alt="Fileira de motos que estavam anotadas como carro">
-        <figcaption><span class="pill err">ERRO</span> <b>Motos anotadas como carro</b> (laranja, já corrigidas
-          para moto). O modelo acertava ao ignorá-las, e a anotação contava como carro perdido.</figcaption></figure>
+        <figcaption><span class="pill err">ERRO</span> <b>Motos anotadas como carro</b></figcaption></figure>
       <figure><img class="shot" style="height:200px" src="img/det_rev_faltando.jpg" alt="Carros da borda direita que não tinham caixa">
-        <figcaption><span class="pill err">ERRO</span> <b>Carros estacionados sem caixa</b> (laranja = caixa nova).
+        <figcaption><span class="pill err">ERRO</span> <b>Carros estacionados sem caixa</b>.
           No treino, o modelo aprendia que esses carros são fundo.</figcaption></figure>
     </div>
     <div class="split" style="grid-template-columns:1fr 1fr;margin-top:14px">
       <ul class="pts sm">
         <li><b>Como achamos:</b> um primeiro modelo rodou em todas as fotos, e cada discordância forte com a
             anotação foi conferida na imagem.</li>
-        <li><b>Depois, uma revisão manual de todas as fotos</b> com a mesma regra (carro estacionado conta;
-            na rua ou circulando, não).</li>
+        <li><b>Depois, uma revisão manual de todas as fotos.</b>
       </ul>
       <table style="font-size:13.5px">
         <tr><th>Correção</th><th style="text-align:right">Caixas</th></tr>
@@ -439,8 +430,7 @@
 <span class="k">seed</span>      0, 1, 2    <span class="c"># 3 treinos por config.</span>
 <span class="k">deterministic</span> True</pre>
         <p class="lead" style="margin-top:12px;font-size:14px">É a configuração do manual de detecção da disciplina, com o
-          otimizador fixo. Com <code>optimizer=auto</code>, a YOLO escolhia AdamW, e numa primeira rodada
-          dois treinos divergiram (perda NaN, melhor peso na 1ª época).</p>
+          otimizador fixo.</p>
       </div>
       <div>
         <div class="obs">Pré-processamento</div>
@@ -453,7 +443,7 @@
         <ul class="pts sm">
           <li><b>Padrões da YOLO:</b> mosaico, espelhamento horizontal, escala ±50%, translação, variação de matiz,
               saturação e brilho.</li>
-          <li><b>Testados na busca:</b> rotação de ±5° (fotos tortas) e treino sem mosaico (o mosaico encolhe carros já pequenos).</li>
+          <li><b>Testados na busca:</b> rotação de ±5° (fotos tortas) e treino sem mosaico.</li>
           <li><b>Imagens sintéticas</b> como aumento para a ocupação baixa; o experimento <code>so_reais</code> mede se ajudam.</li>
         </ul>
       </div>
@@ -482,7 +472,7 @@
         <tr class="total"><td><code>final</code></td><td colspan="2">as mudanças vencedoras, treinadas juntas</td></tr>
       </table>
       <ul class="pts sm">
-        <li><b>Uma mudança por vez</b>, mesma divisão, mesmas sementes, mesmas épocas (protocolo da aula).</li>
+        <li><b>Uma mudança por vez</b>, mesma divisão, mesmas sementes, mesmas épocas.</li>
         <li><b>3 sementes por experimento:</b> com 50 imagens de treino, o mesmo treino com outra semente já dá outra nota.</li>
         <li><b>Critério:</b> uma mudança só conta se superar a base por mais que o maior desvio-padrão entre as
             sementes dos dois. A melhor de cada dimensão entra no <code>final</code>.</li>
