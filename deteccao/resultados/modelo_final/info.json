@@ -1,17 +1,17 @@
 {
-  "exp": "img1280",
-  "seed": 0,
-  "pasta": "img1280_s0",
-  "mAP50_95_val": 0.8065621521534665,
-  "mAP50_95_val_media": 0.8018970873638812,
-  "mAP50_95_val_desvio": 0.004041217619530644,
+  "exp": "final",
+  "seed": 1,
+  "pasta": "final_s1",
+  "mAP50_95_val": 0.8247293321595585,
+  "mAP50_95_val_media": 0.8199531406782832,
+  "mAP50_95_val_desvio": 0.004138461980068101,
   "sementes": [
     0,
     1,
     2
   ],
   "imgsz": 1280,
-  "conf_contagem": 0.45,
+  "conf_contagem": 0.65,
   "classe": "carro",
   "preproc": "nenhum",
   "uso": "YOLO('best.pt').predict(foto, imgsz=imgsz, conf=conf_contagem); carros = len(r.boxes)"

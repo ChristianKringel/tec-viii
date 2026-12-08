@@ -1,11 +1,11 @@
 {
   "oficial": {
-    "exp": "img1280",
-    "seed": 0,
-    "pasta": "img1280_s0",
-    "mAP50_95_val": 0.8065621521534665,
-    "mAP50_95_val_media": 0.8018970873638812,
-    "mAP50_95_val_desvio": 0.004041217619530644,
+    "exp": "final",
+    "seed": 1,
+    "pasta": "final_s1",
+    "mAP50_95_val": 0.8247293321595585,
+    "mAP50_95_val_media": 0.8199531406782832,
+    "mAP50_95_val_desvio": 0.004138461980068101,
     "sementes": [
       0,
       1,
@@ -13,7 +13,7 @@
     ]
   },
   "treino": {
-    "model": "yolo26n.pt",
+    "model": "yolo26s.pt",
     "imgsz": 1280,
     "epochs": 100,
     "patience": 20,
@@ -25,61 +25,61 @@
     "preproc": "nenhum",
     "dados": "todas"
   },
-  "epoca_best": 62,
-  "epocas": 82,
+  "epoca_best": 89,
+  "epocas": 100,
   "pesos": {
     "best": {
-      "epoca": 62,
-      "mAP50_95_val": 0.80649,
-      "P": 0.9594054910590905,
-      "R": 0.9716024340770791,
-      "F1": 0.9654654424208996,
-      "mAP50": 0.9824994052117102,
-      "mAP50_95": 0.8507804759872541
+      "epoca": 89,
+      "mAP50_95_val": 0.82473,
+      "P": 0.9736048630507232,
+      "R": 0.9726480203044509,
+      "F1": 0.9731262064697039,
+      "mAP50": 0.9850669953813391,
+      "mAP50_95": 0.8755934493955548
     },
     "last": {
-      "epoca": 82,
-      "mAP50_95_val": 0.79949,
-      "P": 0.9546917914261196,
-      "R": 0.9695740365111561,
-      "F1": 0.9620753644306386,
-      "mAP50": 0.9836324348789307,
-      "mAP50_95": 0.8560076420100915
+      "epoca": 100,
+      "mAP50_95_val": 0.82164,
+      "P": 0.9728311242760145,
+      "R": 0.9797160243407708,
+      "F1": 0.9762614358437889,
+      "mAP50": 0.9856597628259548,
+      "mAP50_95": 0.8724866171099424
     }
   },
   "contagem": {
-    "conf": 0.45,
-    "mae_val": 0.6923076923076923,
-    "mae_teste": 2.3,
-    "erro_medio_teste": 0.3,
+    "conf": 0.65,
+    "mae_val": 0.7692307692307693,
+    "mae_teste": 2.6,
+    "erro_medio_teste": -0.6,
     "acuracia_ocupacao_teste": 1,
     "referencia_carros_por_foto": 39.0,
     "mae_referencia": 10.3,
     "acuracia_ocupacao_referencia": 1,
     "imagens_teste": 10,
     "carros_reais_teste": 493,
-    "carros_previstos_teste": 496,
-    "acertos_teste": 477,
-    "falsos_positivos_teste": 19,
-    "perdidos_teste": 16,
-    "precisao_no_limiar": 0.9616935483870968,
-    "recall_no_limiar": 0.9675456389452333
+    "carros_previstos_teste": 487,
+    "acertos_teste": 474,
+    "falsos_positivos_teste": 13,
+    "perdidos_teste": 19,
+    "precisao_no_limiar": 0.973305954825462,
+    "recall_no_limiar": 0.9614604462474645
   },
   "recall_por_tamanho": {
     "< 16 px": {
       "carros": 70,
-      "acertos": 66,
-      "recall": 0.9428571428571428
+      "acertos": 69,
+      "recall": 0.9857142857142858
     },
     "16 a 32 px": {
       "carros": 284,
-      "acertos": 274,
-      "recall": 0.9647887323943662
+      "acertos": 270,
+      "recall": 0.9507042253521126
     },
     ">= 32 px": {
       "carros": 139,
-      "acertos": 137,
-      "recall": 0.9856115107913669
+      "acertos": 135,
+      "recall": 0.9712230215827338
     }
   },
   "baseline": {
