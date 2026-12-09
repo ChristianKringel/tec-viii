@@ -1,0 +1,11 @@
+imagem,carros_reais,carros_previstos,acertos,falsos_positivos,perdidos,erro_contagem,ocupacao_real,ocupacao_prevista
+2026-09-09_23-46-09.jpg,55,55,54,1,1,0,alta-ocupacao,alta-ocupacao
+2026-10-08_18-38-27.jpg,51,54,51,3,0,3,alta-ocupacao,alta-ocupacao
+2026-10-08_18-38-33.jpg,39,40,39,1,0,1,alta-ocupacao,alta-ocupacao
+2026-10-09_13-28-51.jpg,49,49,49,0,0,0,alta-ocupacao,alta-ocupacao
+2026-10-09_14-49-26.jpg,53,54,53,1,0,1,alta-ocupacao,alta-ocupacao
+2026-10-14_15-15-08.jpg,50,39,38,1,12,-11,alta-ocupacao,alta-ocupacao
+2026-10-14_18-30-58.jpg,46,51,45,6,1,5,alta-ocupacao,alta-ocupacao
+2026-10-20_08-50-59.jpg,50,48,48,0,2,-2,alta-ocupacao,alta-ocupacao
+2026-10-20_08-51-11.jpg,48,46,46,0,2,-2,alta-ocupacao,alta-ocupacao
+2026-10-20_09-36-13.jpg,52,51,51,0,1,-1,alta-ocupacao,alta-ocupacao

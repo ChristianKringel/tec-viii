@@ -3,10 +3,24 @@
 .venv-yolo/
 __pycache__/
 
-# gerados
+# saidas de treino da deteccao
+deteccao/runs/
+deteccao/runs_teste_rapido/
+deteccao/resultados_teste_rapido/
+
+# pesos pre-treinados
+deteccao/pesos_pre_treinados/
+/yolo26*.pt
+classificacao/avaliacao/yolo26n-cls.pt
+
+# gerados pelos scripts
 dataset_cls/
 dataset_cls.zip
 dataset_det.zip
-teste-remocao/
+dataset_det_clahe/
 cv_saida/
-avaliacao/yolo26n-cls.pt
+teste-remocao/
+deteccao/dataset_det/
+previews/
+.venv-rocm/
+deteccao/resultados_rx6600/*.log

@@ -1,0 +1,135 @@
+{
+  "oficial": {
+    "exp": "final",
+    "seed": 1,
+    "pasta": "final_s1",
+    "mAP50_95_val": 0.8247293321595585,
+    "mAP50_95_val_media": 0.8199531406782832,
+    "mAP50_95_val_desvio": 0.004138461980068101,
+    "sementes": [
+      0,
+      1,
+      2
+    ]
+  },
+  "treino": {
+    "model": "yolo26s.pt",
+    "imgsz": 1280,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 8,
+    "optimizer": "SGD",
+    "lr0": 0.01
+  },
+  "dados": {
+    "preproc": "nenhum",
+    "dados": "todas"
+  },
+  "epoca_best": 89,
+  "epocas": 100,
+  "pesos": {
+    "best": {
+      "epoca": 89,
+      "mAP50_95_val": 0.82473,
+      "P": 0.9736048630507232,
+      "R": 0.9726480203044509,
+      "F1": 0.9731262064697039,
+      "mAP50": 0.9850669953813391,
+      "mAP50_95": 0.8755934493955548
+    },
+    "last": {
+      "epoca": 100,
+      "mAP50_95_val": 0.82164,
+      "P": 0.9728311242760145,
+      "R": 0.9797160243407708,
+      "F1": 0.9762614358437889,
+      "mAP50": 0.9856597628259548,
+      "mAP50_95": 0.8724866171099424
+    }
+  },
+  "contagem": {
+    "conf": 0.65,
+    "mae_val": 0.7692307692307693,
+    "mae_teste": 2.6,
+    "erro_medio_teste": -0.6,
+    "acuracia_ocupacao_teste": 1,
+    "referencia_carros_por_foto": 39.0,
+    "mae_referencia": 10.3,
+    "acuracia_ocupacao_referencia": 1,
+    "imagens_teste": 10,
+    "carros_reais_teste": 493,
+    "carros_previstos_teste": 487,
+    "acertos_teste": 474,
+    "falsos_positivos_teste": 13,
+    "perdidos_teste": 19,
+    "precisao_no_limiar": 0.973305954825462,
+    "recall_no_limiar": 0.9614604462474645
+  },
+  "recall_por_tamanho": {
+    "< 16 px": {
+      "carros": 70,
+      "acertos": 69,
+      "recall": 0.9857142857142858
+    },
+    "16 a 32 px": {
+      "carros": 284,
+      "acertos": 270,
+      "recall": 0.9507042253521126
+    },
+    ">= 32 px": {
+      "carros": 139,
+      "acertos": 135,
+      "recall": 0.9712230215827338
+    }
+  },
+  "baseline": {
+    "igual_ao_oficial": false,
+    "exp": "base",
+    "seed": 0,
+    "pasta": "base_s0",
+    "treino": {
+      "model": "yolo26n.pt",
+      "imgsz": 640,
+      "epochs": 100,
+      "patience": 20,
+      "batch": 16,
+      "optimizer": "SGD",
+      "lr0": 0.01
+    },
+    "dados": {
+      "preproc": "nenhum",
+      "dados": "todas"
+    },
+    "mAP50_95_val": 0.7283696901617813,
+    "epoca_best": 65,
+    "epocas": 85,
+    "teste": {
+      "P": 0.9422345333746458,
+      "R": 0.9264078791918549,
+      "F1": 0.9342541835664006,
+      "mAP50": 0.9682526721431574,
+      "mAP50_95": 0.731060648714208
+    },
+    "conf": 0.35,
+    "mae_val": 1.0769230769230769,
+    "mae_teste": 3.9,
+    "erro_medio_teste": -0.7,
+    "recall_por_tamanho": {
+      "< 16 px": {
+        "carros": 70,
+        "acertos": 58,
+        "recall": 0.8285714285714286
+      },
+      "16 a 32 px": {
+        "carros": 284,
+        "acertos": 266,
+        "recall": 0.9366197183098591
+      },
+      ">= 32 px": {
+        "carros": 139,
+        "acertos": 137,
+        "recall": 0.9856115107913669
+      }
+    }
+  }
+}

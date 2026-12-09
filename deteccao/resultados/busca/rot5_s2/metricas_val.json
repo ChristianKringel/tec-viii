@@ -1,0 +1,31 @@
+{
+  "exp": "rot5",
+  "seed": 2,
+  "P": 0.9406130714872146,
+  "R": 0.9259566538323672,
+  "F1": 0.9332273211236888,
+  "mAP50": 0.9691341513539041,
+  "mAP50_95": 0.6945460482640675,
+  "epoca_best": 62,
+  "epocas": 82,
+  "tempo_min": 2.8,
+  "falhou": null,
+  "treino": {
+    "model": "yolo26n.pt",
+    "imgsz": 640,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 16,
+    "optimizer": "SGD",
+    "lr0": 0.01,
+    "degrees": 5.0
+  },
+  "dados": {
+    "preproc": "nenhum",
+    "dados": "todas"
+  },
+  "dataset": "0d07637b03b5",
+  "teste_rapido": false,
+  "maquina": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "ultralytics": "8.4.227"
+}

@@ -1,0 +1,31 @@
+{
+  "exp": "img1280",
+  "seed": 1,
+  "P": 0.9522080174765091,
+  "R": 0.9808759760474239,
+  "F1": 0.9663294214544845,
+  "mAP50": 0.978157712774284,
+  "mAP50_95": 0.7984519887187915,
+  "epoca_best": 65,
+  "epocas": 85,
+  "tempo_min": 8.6,
+  "falhou": null,
+  "treino": {
+    "model": "yolo26n.pt",
+    "imgsz": 1280,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 8,
+    "optimizer": "SGD",
+    "lr0": 0.01
+  },
+  "dados": {
+    "preproc": "nenhum",
+    "dados": "todas"
+  },
+  "dataset": "0d07637b03b5",
+  "teste_rapido": false,
+  "maquina": "AMD Radeon RX 6600",
+  "ultralytics": "8.4.227",
+  "val_device": "cpu"
+}

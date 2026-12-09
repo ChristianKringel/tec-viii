@@ -1,0 +1,30 @@
+{
+  "exp": "clahe",
+  "seed": 0,
+  "P": 0.9418446819885606,
+  "R": 0.96,
+  "F1": 0.9508356841880704,
+  "mAP50": 0.971600272602451,
+  "mAP50_95": 0.7223193226739487,
+  "epoca_best": 83,
+  "epocas": 100,
+  "tempo_min": 3.0,
+  "falhou": null,
+  "treino": {
+    "model": "yolo26n.pt",
+    "imgsz": 640,
+    "epochs": 100,
+    "patience": 20,
+    "batch": 16,
+    "optimizer": "SGD",
+    "lr0": 0.01
+  },
+  "dados": {
+    "preproc": "clahe",
+    "dados": "todas"
+  },
+  "dataset": "0d07637b03b5",
+  "teste_rapido": false,
+  "maquina": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "ultralytics": "8.4.227"
+}
