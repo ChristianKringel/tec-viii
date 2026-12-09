@@ -423,28 +423,34 @@
       <div>
         <pre class="code"><span class="k">model</span>     yolo26n.pt <span class="c"># pré-treinado no COCO</span>
 <span class="k">imgsz</span>     640        <span class="c"># base (busca: 960, 1280)</span>
-<span class="k">epochs</span>    100
-<span class="k">patience</span>  20         <span class="c"># parada antecipada</span>
+<span class="k">epochs</span>    100        <span class="c"># no máximo</span>
+<span class="k">patience</span>  20         <span class="c"># para após 20 sem melhorar</span>
 <span class="k">batch</span>     16         <span class="c"># 8 nas imagens maiores</span>
 <span class="k">optimizer</span> SGD        <span class="c"># lr0 = 0,01</span>
 <span class="k">seed</span>      0, 1, 2    <span class="c"># 3 treinos por config.</span>
-<span class="k">deterministic</span> True</pre>
-        <p class="lead" style="margin-top:12px;font-size:14px">É a configuração do manual de detecção da disciplina, com o
-          otimizador fixo.</p>
+<span class="k">deterministic</span> True <span class="c"># repetir dá o mesmo</span></pre>
+        <p class="lead" style="margin-top:12px;font-size:14px">É a configuração do manual de detecção da disciplina, com uma
+          mudança: o otimizador fixo em SGD. No modo automático, a YOLO ignora o <code>lr0</code>, e numa primeira
+          rodada dois treinos divergiram.</p>
       </div>
       <div>
-        <div class="obs">Pré-processamento</div>
+        <div class="obs">Pré-processamento · igual em todas as imagens</div>
         <ul class="pts sm" style="margin-bottom:14px">
-          <li><b>Rótulos limpos:</b> uma classe; caixas duplicadas (IoU &gt; 0,9) e minúsculas (&lt; 4 px) saem.</li>
-          <li><b>Redimensionamento</b> para o tamanho de entrada, mantendo a proporção.</li>
-          <li><b>CLAHE</b> (equalização adaptativa no canal L do LAB) testado como experimento, para a variação de luz.</li>
+          <li><b>Rótulos limpos:</b> uma classe só (carro). Caixas repetidas no mesmo carro (IoU &gt; 0,9) e caixas
+              minúsculas (&lt; 4 px, como um clique acidental) são apagadas.</li>
+          <li><b>Redimensionamento:</b> a foto é reduzida ao tamanho de entrada sem deformar; o espaço que sobra vira
+              borda. A YOLO faz isso sozinha.</li>
+          <li><b>CLAHE</b> (testado na busca): realça o contraste por regiões, só na luminosidade (canal L do LAB), sem
+              mexer nas cores. Motivo: a luz muda muito entre as fotos.</li>
         </ul>
-        <div class="obs">Aumento de dados</div>
+        <div class="obs">Aumento de dados · sorteado a cada época, só no treino</div>
         <ul class="pts sm">
-          <li><b>Padrões da YOLO:</b> mosaico, espelhamento horizontal, escala ±50%, translação, variação de matiz,
-              saturação e brilho.</li>
-          <li><b>Testados na busca:</b> rotação de ±5° (fotos tortas) e treino sem mosaico.</li>
-          <li><b>Imagens sintéticas</b> como aumento para a ocupação baixa; o experimento <code>so_reais</code> mede se ajudam.</li>
+          <li><b>Padrões da YOLO (já vêm ligados):</b> mosaico (4 fotos numa só), espelhamento horizontal, zoom de ±50%,
+              deslocamento e variação de cor (matiz, saturação e brilho).</li>
+          <li><b>Testados na busca:</b> rotação de ±5°, para as fotos tortas (a YOLO não gira por padrão), e treino sem
+              mosaico.</li>
+          <li><b>Imagens sintéticas:</b> fotos reais com carros apagados ou editadas por IA, para ter exemplos com poucos
+              carros. Entram só no treino; o experimento <code>so_reais</code> mede se ajudam.</li>
         </ul>
       </div>
     </div>
@@ -461,22 +467,25 @@
     <div class="rule"></div>
     <div class="split" style="grid-template-columns:1.1fr .9fr">
       <table style="font-size:14px">
-        <tr><th>Experimento</th><th>O que muda em relação à base</th><th>Por quê</th></tr>
-        <tr><td><code>base</code></td><td>nada (baseline)</td><td>referência</td></tr>
-        <tr><td><code>img960</code>, <code>img1280</code></td><td>entrada com 960 e 1280 px</td><td>carros pequenos</td></tr>
-        <tr><td><code>modelo_s</code></td><td>YOLO26s no lugar do YOLO26n</td><td>mais capacidade</td></tr>
-        <tr><td><code>rot5</code></td><td>rotação de ±5°</td><td>fotos tortas</td></tr>
+        <tr><th>Experimento</th><th>O que muda em relação à base</th><th>Por que testar</th></tr>
+        <tr><td><code>base</code></td><td>nada (baseline)</td><td>é a referência</td></tr>
+        <tr><td><code>img960</code>, <code>img1280</code></td><td>a foto entra com 960 ou 1280 px, em vez de 640</td><td>os carros são pequenos</td></tr>
+        <tr><td><code>modelo_s</code></td><td>YOLO26s (maior) no lugar do YOLO26n</td><td>mais capacidade</td></tr>
+        <tr><td><code>rot5</code></td><td>gira a foto até 5° para cada lado</td><td>há fotos tortas</td></tr>
         <tr><td><code>sem_mosaico</code></td><td>mosaico desligado</td><td>o mosaico encolhe os carros</td></tr>
-        <tr><td><code>clahe</code></td><td>CLAHE em todas as imagens</td><td>variação de luz</td></tr>
+        <tr><td><code>clahe</code></td><td>CLAHE em todas as imagens</td><td>a luz varia muito</td></tr>
         <tr><td><code>so_reais</code></td><td>treino sem as sintéticas</td><td>as sintéticas ajudam?</td></tr>
-        <tr class="total"><td><code>final</code></td><td colspan="2">as mudanças vencedoras, treinadas juntas</td></tr>
+        <tr class="total"><td><code>final</code></td><td colspan="2">junta as mudanças que passaram na regra</td></tr>
       </table>
       <ul class="pts sm">
-        <li><b>Uma mudança por vez</b>, mesma divisão, mesmas sementes, mesmas épocas.</li>
-        <li><b>3 sementes por experimento:</b> com 50 imagens de treino, o mesmo treino com outra semente já dá outra nota.</li>
-        <li><b>Critério:</b> uma mudança só conta se superar a base por mais que o maior desvio-padrão entre as
-            sementes dos dois. A melhor de cada dimensão entra no <code>final</code>.</li>
-        <li><b>Treino que diverge</b> (melhor peso na 1ª época ou perda NaN) fica fora da média.</li>
+        <li><b>Uma mudança por vez:</b> o resto fica igual (divisão, sementes e épocas). Assim dá para saber o efeito de
+            cada mudança.</li>
+        <li><b>3 treinos por experimento</b> (sementes 0, 1 e 2): com 50 imagens de treino, só trocar a semente já muda a
+            nota. A nota é a média dos 3, e o desvio-padrão mostra quanto ela varia por sorte.</li>
+        <li><b>Regra:</b> a mudança só conta se ganhar da base por mais que essa variação (o maior desvio-padrão dos
+            dois). Se duas do mesmo tipo passam, como 960 e 1280 px, fica a melhor. As vencedoras treinam juntas no
+            <code>final</code>.</li>
+        <li><b>Treino que diverge</b> (perda NaN ou melhor peso na 1ª época) fica fora da média.</li>
         <li><b>Modelo oficial:</b> o maior mAP50-95 médio na <b>validação</b>. O teste não participa de nenhuma escolha.</li>
       </ul>
     </div>
@@ -485,33 +494,7 @@
     <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
 </section>
 
-<!-- ============ 11 · AVALIAÇÃO ============ -->
-<section class="slide">
-  <div class="body">
-    <div class="eyebrow">3 · Metodologia</div>
-    <h2>Como avaliamos</h2>
-    <div class="rule"></div>
-    <div class="cards" style="grid-template-columns:1fr 1fr;gap:16px">
-      <div class="card"><h4>Detecção</h4>
-        <p>Precisão, recall, F1, mAP50 e <b>mAP50-95</b> (a métrica principal), matriz de confusão (carro × fundo) e
-           curvas PR e F1, no teste, uma vez só, depois de toda a busca.</p></div>
-      <div class="card"><h4>Baseline × proposto</h4>
-        <p>A base da busca (YOLO26n, 640 px) e o modelo oficial passam pelo mesmo teste. O baseline só é medido
-           para a comparação.</p></div>
-      <div class="card"><h4>Contagem</h4>
-        <p>O limiar de confiança que melhor acerta a contagem é escolhido na <b>validação</b>. No teste, cada caixa
-           prevista é casada com uma real (IoU ≥ 0,5): acertos, falsos positivos e carros perdidos. Referência:
-           chutar sempre a média do treino.</p></div>
-      <div class="card"><h4>Padrões de erro</h4>
-        <p>Com uma classe só, “qual classe é mais difícil” vira “quais carros”: o recall é separado pelo tamanho do
-           carro (&lt; 16, 16 a 32 e ≥ 32 px), e os erros mais confiantes são recortados para análise.</p></div>
-    </div>
-  </div>
-  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">11</div>
-    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
-</section>
-
-<!-- ============ 12 · RESULTADO: BUSCA ============ -->
+<!-- ============ 11 · RESULTADO: BUSCA ============ -->
 <section class="slide">
   <div class="body tight">
     <div class="eyebrow">4 · Busca de hiperparâmetros</div>
@@ -533,11 +516,45 @@
           <tr class="total"><td><code>final</code> (oficial)</td><td class="n hi">0,820 ± 0,004</td><td class="n hi">+0,098</td><td class="n">115,5</td></tr>
         </table>
         <ul class="pts sm" style="margin-top:12px">
-          <li><b>Passaram no critério:</b> 1280 px, 960 px e YOLO26s. Sem as sintéticas, piora. Nenhum treino falhou.</li>
-          <li><b><code>final</code> = 1280 px + YOLO26s:</b> os ganhos se somam (+0,098).</li>
+          <li><b>Passaram na regra:</b> 1280 px, 960 px e YOLO26s. Como 960 e 1280 são do mesmo tipo, fica o 1280.</li>
+          <li><b>Não melhoraram:</b> CLAHE, sem mosaico e rotação. Sem as sintéticas, piora: elas ajudam. Nenhum
+              treino falhou.</li>
+          <li><b><code>final</code> = 1280 px + YOLO26s:</b> o melhor (+0,098). Os ganhos não se somam, mas juntos
+              superam cada um sozinho.</li>
           <li><b>Custo:</b> quase 2 h por treino do <code>final</code>, 40× a base.</li>
         </ul>
       </div>
+    </div>
+  </div>
+  <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">11</div>
+    <div class="mark"><img src="img/ufpel_white.png" alt="UFPel"></div></div>
+</section>
+
+<!-- ============ 12 · AVALIAÇÃO ============ -->
+<section class="slide">
+  <div class="body">
+    <div class="eyebrow">3 · Metodologia</div>
+    <h2>Como avaliamos o modelo escolhido</h2>
+    <div class="rule"></div>
+    <div class="cards" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card"><h4>Detecção</h4>
+        <p><b>Precisão:</b> das caixas desenhadas, quantas são carros. <b>Recall:</b> dos carros reais, quantos foram
+           achados. <b>F1:</b> junta os dois num número. <b>mAP50-95</b> (a métrica principal): cobra caixas bem justas;
+           o mAP50 aceita caixas mais folgadas. Também: matriz de confusão (carro × fundo) e curvas PR e F1. Tudo no
+           teste, uma vez só, depois de toda a busca.</p></div>
+      <div class="card"><h4>Baseline × proposto</h4>
+        <p>A base da busca (YOLO26n, 640 px) e o modelo oficial fazem o mesmo teste. O baseline só serve de
+           comparação: mostra quanto a busca melhorou.</p></div>
+      <div class="card"><h4>Contagem</h4>
+        <p>Comparar só o total engana: 3 carros inventados e 3 esquecidos dão o total certo. Por isso cada caixa
+           prevista é casada com uma real quando as duas se sobrepõem bem (IoU ≥ 0,5), e contamos acertos, falsos
+           positivos e carros perdidos. O limiar de confiança (a confiança mínima para a caixa valer) é escolhido na
+           <b>validação</b>. Referência: chutar sempre a média de carros do treino.</p></div>
+      <div class="card"><h4>Padrões de erro</h4>
+        <p>Na classificação, comparávamos as classes. Aqui só existe uma (carro), então a pergunta vira: <b>quais carros
+           o modelo erra?</b> <b>Por tamanho:</b> o recall é medido separado para carros pequenos (&lt; 16 px), médios
+           (16 a 32 px) e grandes (≥&nbsp;32&nbsp;px). <b>Pelos erros:</b> recortamos os carros inventados em que o modelo estava
+           mais seguro e os maiores carros perdidos, para ver o que eles são.</p></div>
     </div>
   </div>
   <div class="bar"><div class="disc">Tópicos Especiais em Computação VIII</div><div class="num">12</div>
